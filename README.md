@@ -1,0 +1,48 @@
+# Healthcare Appointment Platform
+
+Book, manage and track doctor appointments. Use synthetic data only.
+
+- `apps/web`: Next.js. Its API routes keep the access token in an HttpOnly cookie.
+- `apps/api`: Fastify, Prisma and PostgreSQL.
+
+## Setup
+
+Needs Node 22 or newer and Docker.
+
+1. `npm install`
+2. Copy `.env.example` to `.env` and fill it in. `DATABASE_URL` looks like
+   `postgresql://USER:PASSWORD@localhost:5432/DB`.
+3. Create `apps/web/.env.local` containing
+   `NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1`
+4. `docker compose up -d`
+5. `cd apps/api && npx prisma migrate deploy && npx prisma generate`
+
+## Run
+
+In two terminals:
+
+```sh
+npm run dev -w @healthcare/api
+npm run dev -w web
+```
+
+Open http://localhost:3000, register, then make yourself the admin:
+
+```sh
+npm run make-admin -w @healthcare/api -- you@example.com
+```
+
+Sign in again, add a doctor under Manage doctors, then sign in as the doctor
+and set working hours. Patients can now book.
+
+## Checks
+
+```sh
+npm test -w @healthcare/api          # no database needed
+npm run typecheck -w @healthcare/api
+npm run lint -w web
+npm run build
+```
+
+For the end-to-end test, migrate a throwaway database and set
+`TEST_DATABASE_URL` to it, then run `npm run test:integration -w @healthcare/api`.

@@ -1,35 +1,31 @@
-# CURRENT PROJECT CHECKPOINT — December 28, 2026
+# CURRENT PROJECT CHECKPOINT — January 3, 2027
 
 > This checkpoint supersedes all older progress and next-step notes below.
 
 ## Implemented
 
-- Backend: auth (JWT, roles, inactive accounts), doctors, weekly availability and exceptions, slot calculation, booking, patient cancellation, doctor lifecycle actions, patient/doctor/admin history, admin statistics.
-- Web (Next.js BFF): login, register, patient dashboard, doctor list and booking, patient history and cancellation, doctor dashboard actions, admin appointment dashboard and doctor management.
-
-## Changes on December 27–28
-
-- Fixed doctor complete/cancel (cancel was reaching the patient endpoint).
-- Deactivated doctors can no longer be booked; past slots are hidden.
-- Login reveals a disabled account only after the password is verified.
-- History can be filtered by REJECTED; patient name and page navigation fixed; new home page.
+The core appointment platform: authentication and roles, doctor management,
+weekly and date-specific availability, booking with overlap protection, the full
+appointment lifecycle, history for every role, admin statistics, in-app
+notifications, login rate limiting, CI and an end-to-end test. See README.md.
 
 ## Verification
 
-- `npm test` in apps/api: 8 tests passing, with Prisma stubbed.
-- API typecheck and build, web typecheck and build: passing.
-- **Not verified:** nothing was run against a real PostgreSQL database, and the pages were not clicked through in a browser.
+- 9 unit tests and the end-to-end flow on a real PostgreSQL 17 database pass.
+- API typecheck, web typecheck, lint and build pass; `npm audit` reports no vulnerabilities.
+- The full stack was checked over HTTP. The screens were not reviewed in a browser.
+- The CI workflow has not been checked on GitHub yet.
 
-## Known gaps
+## Not built yet (from the original roadmap)
 
-- `npm run lint` in apps/web crashes: typescript-eslint does not support the root TypeScript 7.
-- `npm audit` reports advisories, including moderate ones for Next.js 16.4.4.
-- There is no web screen for a doctor to edit weekly availability or exceptions (the API exists).
-- Booking conflicts, the exclusion constraint and lifecycle transitions have no tests against a real database.
+- AI document assistant (RAG, pgvector), agents, function calling and MCP.
+- Kafka, transactional outbox, email or SMS delivery, Redis.
+- Deployment, monitoring and load testing.
+- Refresh tokens (sessions end after 15 minutes), password reset, patient profile editing.
 
 ## Exact next step
 
-Run the app against PostgreSQL and walk through patient, doctor and admin flows. Then build the doctor availability screen.
+Try the screens in a browser, then start the AI document assistant.
 
 ---
 
