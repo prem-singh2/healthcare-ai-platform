@@ -2,24 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icon, type IconName } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import type { AuthUser } from "@/features/auth/auth.api";
 import { getDashboardRoute } from "@/features/auth/auth.utils";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 
-const links: Record<AuthUser["role"], { href: string; label: string }[]> = {
+type NavItem = { href: string; label: string; icon: IconName };
+
+const links: Record<AuthUser["role"], NavItem[]> = {
   PATIENT: [
-    { href: "/dashboard", label: "Home" },
-    { href: "/doctors", label: "Find doctors" },
-    { href: "/appointments", label: "My appointments" },
+    { href: "/dashboard", label: "Home", icon: "home" },
+    { href: "/doctors", label: "Find doctors", icon: "search" },
+    { href: "/appointments", label: "My appointments", icon: "calendar" },
   ],
   DOCTOR: [
-    { href: "/doctor/dashboard", label: "Appointments" },
-    { href: "/doctor/availability", label: "Availability" },
+    { href: "/doctor/dashboard", label: "Appointments", icon: "calendar" },
+    { href: "/doctor/availability", label: "Availability", icon: "clock" },
   ],
   ADMIN: [
-    { href: "/admin/dashboard", label: "Overview" },
-    { href: "/admin/doctors", label: "Doctors" },
+    { href: "/admin/dashboard", label: "Overview", icon: "chart" },
+    { href: "/admin/doctors", label: "Doctors", icon: "users" },
   ],
 };
 
@@ -31,9 +34,9 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const items = [
+  const items: NavItem[] = [
     ...links[role],
-    { href: "/notifications", label: "Notifications" },
+    { href: "/notifications", label: "Notifications", icon: "bell" },
   ];
 
   return (
@@ -56,19 +59,23 @@ export function AppShell({
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap ${
+                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap ${
                     active
                       ? "bg-teal-50 text-teal-800"
                       : "text-slate-600 hover:bg-slate-100"
                   }`}
                 >
+                  <Icon name={item.icon} />
                   {item.label}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-3">
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+              {role.charAt(0) + role.slice(1).toLowerCase()}
+            </span>
             <LogoutButton />
           </div>
         </div>

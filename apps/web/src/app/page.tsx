@@ -1,16 +1,29 @@
 import Link from "next/link";
+import { Icon, type IconName } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { DemoAccountsPanel } from "@/features/auth/components/demo-accounts-panel";
 
-const steps = [
-  { title: "Find a doctor", text: "Browse specialists and their open times." },
-  { title: "Book a slot", text: "Pick the date and time that suit you." },
-  { title: "Stay informed", text: "See when your visit is confirmed or changed." },
+const steps: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: "search",
+    title: "Find a doctor",
+    text: "Browse specialists and their open times.",
+  },
+  {
+    icon: "calendar",
+    title: "Book a slot",
+    text: "Pick the date and time that suit you.",
+  },
+  {
+    icon: "bell",
+    title: "Stay informed",
+    text: "See when your visit is confirmed or changed.",
+  },
 ];
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-gradient-to-b from-teal-50 via-slate-50 to-slate-50">
       <header className="page flex items-center justify-between py-4">
         <Logo />
         <Link href="/login" className="btn-secondary">
@@ -40,9 +53,11 @@ export default function Home() {
         <DemoAccountsPanel />
 
         <ol className="grid gap-4 sm:grid-cols-3">
-          {steps.map((step, index) => (
+          {steps.map((step) => (
             <li key={step.title} className="card">
-              <span className="avatar">{index + 1}</span>
+              <span className="avatar">
+                <Icon name={step.icon} className="h-6 w-6" />
+              </span>
               <h2 className="section-title mt-4">{step.title}</h2>
               <p className="muted mt-1">{step.text}</p>
             </li>
