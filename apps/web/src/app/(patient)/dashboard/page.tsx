@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeader } from "@/components/page-header";
+import { EmptyState, Skeleton } from "@/components/states";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -69,7 +71,11 @@ export default function PatientDashboardPage() {
   }, []);
 
   if (loading) {
-    return <main className="page muted">Loading your dashboard...</main>;
+    return (
+      <main className="page">
+        <Skeleton label="Loading your dashboard..." />
+      </main>
+    );
   }
 
   if (error) {
@@ -84,29 +90,25 @@ export default function PatientDashboardPage() {
 
   return (
     <main className="page">
-      <section className="rounded-2xl bg-teal-800 p-6 text-white sm:p-8">
-        <h1 className="page-title">
-          Welcome, {profile?.user.firstName} {profile?.user.lastName}
-        </h1>
-        <p className="mt-2 text-teal-100">
-          Book a visit or check on the ones you already have.
-        </p>
-        <Link
-          href="/doctors"
-          className="btn mt-5 bg-white text-teal-900 hover:bg-teal-50"
-        >
+      <PageHeader
+        icon="heart"
+        title={`Welcome, ${profile?.user.firstName} ${profile?.user.lastName}`}
+        subtitle="Book a visit or check on the ones you already have."
+      >
+        <Link href="/doctors" className="btn bg-white text-teal-900 shadow-lg">
+          <Icon name="plus" />
           Book an appointment
         </Link>
-      </section>
+      </PageHeader>
 
-      <nav aria-label="Quick actions" className="mt-6 grid gap-4 sm:grid-cols-3">
+      <nav aria-label="Quick actions" className="stagger grid gap-4 sm:grid-cols-3">
         {actions.map((action) => (
           <Link
             key={action.href}
             href={action.href}
             className="card card-link flex items-center gap-4"
           >
-            <span className="avatar">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-indigo-600 text-white shadow-md">
               <Icon name={action.icon} className="h-6 w-6" />
             </span>
             <span>
@@ -127,11 +129,13 @@ export default function PatientDashboardPage() {
           </div>
 
           {upcoming.length === 0 ? (
-            <p className="empty">You have no upcoming appointments.</p>
+            <EmptyState icon="calendar">
+              You have no upcoming appointments.
+            </EmptyState>
           ) : (
-            <ul className="grid gap-4 md:grid-cols-3">
+            <ul className="stagger grid gap-4 md:grid-cols-3">
               {upcoming.map((item) => (
-                <li key={item.id} className="card">
+                <li key={item.id} className="card card-link border-t-4 border-t-teal-500">
                   <StatusBadge status={item.status} />
                   <p className="mt-3 font-semibold">
                     Dr. {item.doctor.user.firstName} {item.doctor.user.lastName}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/icons";
 import { requestData } from "@/lib/api/request";
 
 const fields = [
@@ -49,6 +50,7 @@ export function AddDoctorForm({ onCreated }: { onCreated: () => void }) {
   return (
     <details className="card mb-6">
       <summary className="section-title cursor-pointer">
+        <Icon name="plus" className="mr-2 inline h-5 w-5 text-teal-600" />
         Add a doctor
       </summary>
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon } from "@/components/icons";
+import { PageHeader } from "@/components/page-header";
 import { useCallback, useEffect, useState } from "react";
 import {
   WEEKDAYS,
@@ -122,12 +124,11 @@ export default function DoctorAvailabilityPage() {
   return (
     <main className="page-narrow">
       <div>
-        <div className="mb-6">
-          <h1 className="page-title">Availability</h1>
-          <p className="page-subtitle">
-            Times are in your timezone{timezone && ` (${timezone})`}.
-          </p>
-        </div>
+        <PageHeader
+          icon="clock"
+          title="Availability"
+          subtitle={`Times are in your timezone${timezone ? ` (${timezone})` : ""}.`}
+        />
 
         {error && (
           <p role="alert" className="alert-error mb-4">
@@ -147,7 +148,10 @@ export default function DoctorAvailabilityPage() {
           onSubmit={handleSaveWeek}
           className="card mb-6"
         >
-          <h2 className="section-title mb-4">Weekly hours</h2>
+          <h2 className="section-title mb-4 flex items-center gap-2">
+            <Icon name="clock" className="h-5 w-5 text-teal-600" />
+            Weekly hours
+          </h2>
 
           {rows.length === 0 && (
             <p className="mb-4 text-sm text-gray-500">
@@ -201,9 +205,10 @@ export default function DoctorAvailabilityPage() {
                     current.filter((item) => item.key !== row.key),
                   )
                 }
-                className="text-sm text-red-600 hover:underline"
+                className="btn-danger px-3"
+                aria-label="Remove these hours"
               >
-                Remove
+                <Icon name="trash" />
               </button>
             </div>
           ))}
@@ -224,6 +229,7 @@ export default function DoctorAvailabilityPage() {
               }
               className="btn-secondary"
             >
+              <Icon name="plus" />
               Add hours
             </button>
             <button
@@ -231,6 +237,7 @@ export default function DoctorAvailabilityPage() {
               disabled={!loaded || saving}
               className="btn-primary"
             >
+              <Icon name="check" />
               Save weekly hours
             </button>
           </div>
@@ -317,8 +324,9 @@ export default function DoctorAvailabilityPage() {
                     "Special date removed.",
                   )
                 }
-                className="text-red-600 hover:underline disabled:opacity-50"
+                className="btn-danger"
               >
+                <Icon name="trash" />
                 Remove
               </button>
             </div>

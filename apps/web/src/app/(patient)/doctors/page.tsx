@@ -1,5 +1,9 @@
 "use client";
 
+import { Avatar } from "@/components/avatar";
+import { Icon } from "@/components/icons";
+import { PageHeader } from "@/components/page-header";
+import { EmptyState, Skeleton } from "@/components/states";
 import { useEffect, useState } from "react";
 import { getDoctors } from "@/features/doctors/doctor.api";
 import type { Doctor } from "@/features/doctors/doctor.types";
@@ -31,7 +35,11 @@ export default function DoctorsPage() {
   }, []);
 
   if (loading) {
-    return <main className="page muted">Loading doctors...</main>;
+    return (
+      <main className="page">
+        <Skeleton label="Loading doctors..." />
+      </main>
+    );
   }
 
   if (error) {
@@ -55,11 +63,11 @@ export default function DoctorsPage() {
 
   return (
     <main className="page">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="page-title">Find doctors</h1>
-          <p className="page-subtitle">Choose a specialist to see open times.</p>
-        </div>
+      <PageHeader
+        icon="stethoscope"
+        title="Find doctors"
+        subtitle="Choose a specialist to see open times."
+      >
         <input
           type="search"
           aria-label="Search by name or specialty"
@@ -68,7 +76,7 @@ export default function DoctorsPage() {
           onChange={(event) => setSearch(event.target.value)}
           className="input w-full sm:w-72"
         />
-      </div>
+      </PageHeader>
 
       <div className="mb-6 flex flex-wrap gap-2" aria-label="Filter by specialty">
         {["", ...specialties].map((item) => (
@@ -77,7 +85,7 @@ export default function DoctorsPage() {
             type="button"
             aria-pressed={specialty === item}
             onClick={() => setSpecialty(item)}
-            className={`btn rounded-full ${specialty === item ? "bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-teal-600"}`}
+            className="chip"
           >
             {item || "All specialties"}
           </button>
@@ -85,21 +93,23 @@ export default function DoctorsPage() {
       </div>
 
       {matches.length === 0 ? (
-        <p className="empty">
-          {query || specialty ? "No doctor matches your search." : "No doctors are currently available."}
-        </p>
+        <EmptyState icon="search">
+          {query || specialty
+            ? "No doctor matches your search."
+            : "No doctors are currently available."}
+        </EmptyState>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {matches.map((doctor) => (
             <Link
               key={doctor.id}
               href={`/doctors/${doctor.id}`}
-              className="card card-link flex items-center gap-4"
+              className="card card-link group flex items-center gap-4"
             >
-              <span className="avatar">
-                {doctor.user.firstName.charAt(0)}
-                {doctor.user.lastName.charAt(0)}
-              </span>
+              <Avatar
+                  firstName={doctor.user.firstName}
+                  lastName={doctor.user.lastName}
+                />
               <span>
                 <span className="block font-semibold">
                   Dr. {doctor.user.firstName} {doctor.user.lastName}
@@ -107,8 +117,15 @@ export default function DoctorsPage() {
                 <span className="block text-sm text-teal-700">
                   {doctor.specialty}
                 </span>
-                <span className="muted block">{doctor.timezone}</span>
+                <span className="muted flex items-center gap-1">
+                  <Icon name="globe" className="h-3.5 w-3.5" />
+                  {doctor.timezone}
+                </span>
               </span>
+              <Icon
+                name="arrow"
+                className="ml-auto h-5 w-5 shrink-0 text-slate-300 transition-all duration-300 group-hover:translate-x-1 group-hover:text-teal-600"
+              />
             </Link>
           ))}
         </div>

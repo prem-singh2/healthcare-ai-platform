@@ -1,5 +1,8 @@
 "use client";
 
+import { Avatar } from "@/components/avatar";
+import { Icon } from "@/components/icons";
+import { EmptyState, Skeleton } from "@/components/states";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -196,7 +199,11 @@ export default function DoctorProfilePage() {
   }, [doctorId, selectedDate]);
 
   if (loading) {
-    return <main className="page muted">Loading doctor profile...</main>;
+    return (
+      <main className="page">
+        <Skeleton label="Loading doctor profile..." />
+      </main>
+    );
   }
 
   if (error || !doctor) {
@@ -212,34 +219,42 @@ export default function DoctorProfilePage() {
 
   return (
     <main className="page">
-      <Link href="/doctors" className="text-sm font-medium text-teal-700">
-        ← Back to doctors
+      <Link href="/doctors" className="btn-secondary">
+        <Icon name="back" />
+        Back to doctors
       </Link>
 
       <div className="mt-4 grid grid-cols-1 items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <section className="card text-center">
-          <span className="avatar mx-auto h-20 w-20 text-2xl">
-            {doctor.user.firstName.charAt(0)}
-            {doctor.user.lastName.charAt(0)}
-          </span>
+          <Avatar
+            firstName={doctor.user.firstName}
+            lastName={doctor.user.lastName}
+            className="mx-auto h-24 w-24 text-3xl"
+          />
           <h1 className="mt-4 text-xl font-semibold">
             Dr. {doctor.user.firstName} {doctor.user.lastName}
           </h1>
           <p className="text-teal-700">{doctor.specialty}</p>
-          <p className="muted mt-3">Timezone: {doctor.timezone}</p>
+          <p className="muted mt-3 flex items-center justify-center gap-1">
+            <Icon name="globe" />
+            {doctor.timezone}
+          </p>
         </section>
 
         <section className="card">
-          <h2 className="section-title">Book an appointment</h2>
+          <h2 className="section-title flex items-center gap-2">
+            <Icon name="calendar" className="h-5 w-5 text-teal-600" />
+            Book an appointment
+          </h2>
 
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+          <div className="mt-4 flex gap-2 overflow-x-auto py-2">
             {nextDays(today).map((day) => (
               <button
                 key={day.value}
                 type="button"
                 onClick={() => setSelectedDate(day.value)}
                 aria-pressed={selectedDate === day.value}
-                className={`btn whitespace-nowrap ${selectedDate === day.value ? "bg-teal-700 text-white" : "border-slate-300 bg-white hover:border-teal-600"}`}
+                className="chip rounded-xl whitespace-nowrap"
               >
                 {day.label}
               </button>
@@ -271,9 +286,9 @@ export default function DoctorProfilePage() {
               <p className="label">Available times ({availability.timezone})</p>
 
               {availability.slots.length === 0 ? (
-                <p className="empty">
+                <EmptyState icon="clock">
                   No open times on this date. Try another day.
-                </p>
+                </EmptyState>
               ) : (
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
                   {availability.slots.map((slot) => (
@@ -282,7 +297,7 @@ export default function DoctorProfilePage() {
                       type="button"
                       onClick={() => setSelectedSlot(slot)}
                       aria-pressed={selectedSlot?.startAt === slot.startAt}
-                      className={`btn ${selectedSlot?.startAt === slot.startAt ? "bg-teal-700 text-white" : "border-slate-300 bg-white hover:border-teal-600"}`}
+                      className="chip rounded-xl px-2 whitespace-nowrap"
                     >
                       {formatSlotTime(slot.startAt, availability.timezone)}
                     </button>
@@ -293,7 +308,7 @@ export default function DoctorProfilePage() {
           )}
 
           {selectedSlot && availability && (
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-teal-50 p-4">
+            <div className="animate-rise mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-teal-50 to-indigo-50 p-4 ring-1 ring-teal-200">
               <p className="text-sm font-medium text-teal-900">
                 Selected time:{" "}
                 {formatSlotTime(selectedSlot.startAt, availability.timezone)}
@@ -304,6 +319,7 @@ export default function DoctorProfilePage() {
                 disabled={bookingLoading}
                 className="btn-primary"
               >
+                <Icon name="check" />
                 {bookingLoading ? "Booking..." : "Confirm appointment"}
               </button>
             </div>

@@ -1,5 +1,8 @@
 "use client";
 
+import { Icon } from "@/components/icons";
+import { PageHeader } from "@/components/page-header";
+import { EmptyState, Skeleton } from "@/components/states";
 import { useCallback, useEffect, useState } from "react";
 import { AddDoctorForm } from "@/features/doctors/components/add-doctor-form";
 import { getDoctors, updateDoctorStatus } from "@/features/doctors/doctor.api";
@@ -74,10 +77,11 @@ export default function AdminDoctorsPage() {
   return (
     <main className="page">
       <div>
-        <div className="mb-6">
-          <h1 className="page-title">Doctors</h1>
-          <p className="page-subtitle">Add doctors and manage their accounts.</p>
-        </div>
+        <PageHeader
+          icon="users"
+          title="Doctors"
+          subtitle="Add doctors and manage their accounts."
+        />
 
         <AddDoctorForm onCreated={loadDoctors} />
 
@@ -93,6 +97,7 @@ export default function AdminDoctorsPage() {
               disabled={loading}
               className="btn-secondary"
             >
+              <Icon name="refresh" />
               Refresh
             </button>
           </div>
@@ -104,7 +109,7 @@ export default function AdminDoctorsPage() {
           )}
 
           {loading && (
-            <p className="muted py-8 text-center">Loading doctors...</p>
+            <Skeleton label="Loading doctors..." />
           )}
 
           {!loading && error && (
@@ -121,7 +126,7 @@ export default function AdminDoctorsPage() {
           )}
 
           {!loading && !error && doctors.length === 0 && (
-            <p className="empty">No doctors found.</p>
+            <EmptyState icon="users">No doctors found.</EmptyState>
           )}
 
           {!loading && !error && doctors.length > 0 && (
@@ -139,7 +144,7 @@ export default function AdminDoctorsPage() {
 
                 <tbody className="divide-y divide-slate-100">
                   {doctors.map((doctor) => (
-                    <tr key={doctor.id}>
+                    <tr key={doctor.id} className="transition-colors hover:bg-teal-50/70">
                       <td className="py-4 pr-4 font-medium text-slate-900">
                         {doctor.user.firstName} {doctor.user.lastName}
                       </td>

@@ -1,5 +1,8 @@
 "use client";
 
+import { Icon } from "@/components/icons";
+import { PageHeader } from "@/components/page-header";
+import { EmptyState, Skeleton } from "@/components/states";
 import { Pagination } from "@/components/pagination";
 import { StatusBadge } from "@/components/status-badge";
 import { useCallback, useEffect, useState } from "react";
@@ -102,12 +105,13 @@ export default function AdminDashboardPage() {
 
   return (
     <main className="page">
-      <div className="mb-6">
-        <h1 className="page-title">Overview</h1>
-        <p className="page-subtitle">Appointments across the platform.</p>
-      </div>
+      <PageHeader
+        icon="chart"
+        title="Overview"
+        subtitle="Appointments across the platform."
+      />
 
-      {statisticsLoading && <p className="muted">Loading statistics...</p>}
+      {statisticsLoading && <Skeleton label="Loading statistics..." />}
 
       {!statisticsLoading && statisticsError && (
         <div className="alert-error">
@@ -123,21 +127,25 @@ export default function AdminDashboardPage() {
       )}
 
       {!statisticsLoading && !statisticsError && statistics && (
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {[
-            { label: "Total", value: statistics.total, color: "border-t-teal-600" },
-            { label: "Pending", value: statistics.pending, color: "border-t-amber-500" },
-            { label: "Confirmed", value: statistics.confirmed, color: "border-t-emerald-500" },
-            { label: "Completed", value: statistics.completed, color: "border-t-sky-500" },
-            { label: "Cancelled", value: statistics.cancelled, color: "border-t-slate-400" },
-            { label: "Rejected", value: statistics.rejected, color: "border-t-red-500" },
-          ].map((item) => (
-            <div
-              key={item.label}
-              className={`card border-t-4 sm:p-4 ${item.color}`}
-            >
-              <dt className="muted">{item.label}</dt>
-              <dd className="mt-1 text-3xl font-semibold">{item.value}</dd>
+        <dl className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {(
+            [
+              ["Total", statistics.total, "chart", "from-teal-500 to-cyan-700"],
+              ["Pending", statistics.pending, "clock", "from-amber-400 to-orange-600"],
+              ["Confirmed", statistics.confirmed, "check", "from-emerald-400 to-emerald-700"],
+              ["Completed", statistics.completed, "shield", "from-sky-400 to-blue-700"],
+              ["Cancelled", statistics.cancelled, "x", "from-slate-400 to-slate-600"],
+              ["Rejected", statistics.rejected, "trash", "from-rose-400 to-rose-700"],
+            ] as const
+          ).map(([label, value, icon, color]) => (
+            <div key={label} className="card card-link sm:p-4">
+              <span
+                className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md ${color}`}
+              >
+                <Icon name={icon} className="h-5 w-5" />
+              </span>
+              <dt className="muted mt-3">{label}</dt>
+              <dd className="text-3xl font-semibold">{value}</dd>
             </div>
           ))}
         </dl>
@@ -166,7 +174,7 @@ export default function AdminDashboardPage() {
           </select>
         </div>
 
-        {loading && <p className="muted">Loading appointments...</p>}
+        {loading && <Skeleton label="Loading appointments..." />}
 
         {!loading && error && (
           <div className="alert-error">
@@ -182,7 +190,7 @@ export default function AdminDashboardPage() {
         )}
 
         {!loading && !error && appointments.length === 0 && (
-          <p className="empty">No appointments found.</p>
+          <EmptyState icon="calendar">No appointments found.</EmptyState>
         )}
 
         {!loading && !error && appointments.length > 0 && (
@@ -198,7 +206,10 @@ export default function AdminDashboardPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {appointments.map((appointment) => (
-                  <tr key={appointment.id}>
+                  <tr
+                    key={appointment.id}
+                    className="transition-colors hover:bg-teal-50/70"
+                  >
                     <td className="py-3 pr-4">
                       <p className="font-medium">
                         {appointment.patient.user.firstName}{" "}

@@ -1,5 +1,9 @@
 "use client";
 
+import { Avatar } from "@/components/avatar";
+import { Icon } from "@/components/icons";
+import { PageHeader } from "@/components/page-header";
+import { EmptyState, Skeleton } from "@/components/states";
 import { Pagination } from "@/components/pagination";
 import { StatusBadge } from "@/components/status-badge";
 import { useCallback, useEffect, useState } from "react";
@@ -120,12 +124,11 @@ export default function DoctorDashboardPage() {
 
   return (
     <main className="page">
-      <div className="mb-6">
-        <h1 className="page-title">Appointments</h1>
-        <p className="page-subtitle">
-          Confirm new requests and close finished visits. Times are in {timezone}.
-        </p>
-      </div>
+      <PageHeader
+        icon="calendar"
+        title="Appointments"
+        subtitle={`Confirm new requests and close finished visits. Times are in ${timezone}.`}
+      />
 
       <div className="mb-4 flex flex-wrap gap-2" aria-label="Filter by status">
         {tabs.map((tab) => (
@@ -137,7 +140,7 @@ export default function DoctorDashboardPage() {
               setFilter(tab.value);
               setPage(1);
             }}
-            className={`btn rounded-full ${filter === tab.value ? "bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-teal-600"}`}
+            className="chip"
           >
             {tab.label}
           </button>
@@ -147,7 +150,7 @@ export default function DoctorDashboardPage() {
       {actionError && <p className="alert-error mb-4">{actionError}</p>}
       {actionSuccess && <p className="alert-success mb-4">{actionSuccess}</p>}
 
-      {loading && <p className="muted">Loading appointments...</p>}
+      {loading && <Skeleton label="Loading appointments..." />}
 
       {!loading && error && (
         <div className="alert-error">
@@ -163,11 +166,11 @@ export default function DoctorDashboardPage() {
       )}
 
       {!loading && !error && appointments.length === 0 && (
-        <p className="empty">No appointments to show.</p>
+        <EmptyState icon="calendar">No appointments to show.</EmptyState>
       )}
 
       {!loading && !error && appointments.length > 0 && (
-        <div className="space-y-3">
+        <div className="stagger space-y-3">
           {appointments.map((appointment) => {
             const busy = actionLoadingId === appointment.id;
             const act = (action: DoctorAppointmentAction) => () =>
@@ -176,12 +179,12 @@ export default function DoctorDashboardPage() {
             return (
               <article
                 key={appointment.id}
-                className="card flex flex-wrap items-center gap-4"
+                className="card card-link flex flex-wrap items-center gap-4"
               >
-                <span className="avatar">
-                  {appointment.patient.user.firstName.charAt(0)}
-                  {appointment.patient.user.lastName.charAt(0)}
-                </span>
+                <Avatar
+                  firstName={appointment.patient.user.firstName}
+                  lastName={appointment.patient.user.lastName}
+                />
 
                 <div className="min-w-0 flex-1">
                   <h2 className="font-semibold">
@@ -198,9 +201,11 @@ export default function DoctorDashboardPage() {
                 {appointment.status === "PENDING" && (
                   <div className="flex gap-2">
                     <button type="button" disabled={busy} onClick={act("confirm")} className="btn-primary">
+                      <Icon name="check" />
                       Confirm
                     </button>
                     <button type="button" disabled={busy} onClick={act("reject")} className="btn-danger">
+                      <Icon name="x" />
                       Reject
                     </button>
                   </div>
@@ -209,9 +214,11 @@ export default function DoctorDashboardPage() {
                 {appointment.status === "CONFIRMED" && (
                   <div className="flex gap-2">
                     <button type="button" disabled={busy} onClick={act("complete")} className="btn-primary">
+                      <Icon name="check" />
                       Complete
                     </button>
                     <button type="button" disabled={busy} onClick={act("doctor-cancel")} className="btn-danger">
+                      <Icon name="x" />
                       Cancel
                     </button>
                   </div>

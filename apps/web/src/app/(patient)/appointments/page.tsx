@@ -1,5 +1,9 @@
 "use client";
 
+import { Avatar } from "@/components/avatar";
+import { Icon } from "@/components/icons";
+import { PageHeader } from "@/components/page-header";
+import { EmptyState, Skeleton } from "@/components/states";
 import Link from "next/link";
 import { Pagination } from "@/components/pagination";
 import { StatusBadge } from "@/components/status-badge";
@@ -105,11 +109,11 @@ export default function PatientAppointmentsPage() {
 
   return (
     <main className="page-narrow">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="page-title">My appointments</h1>
-          <p className="page-subtitle">View and manage your visits.</p>
-        </div>
+      <PageHeader
+        icon="calendar"
+        title="My appointments"
+        subtitle="View and manage your visits."
+      >
 
         <select
           aria-label="Filter appointments"
@@ -129,7 +133,7 @@ export default function PatientAppointmentsPage() {
           <option value="COMPLETED">Completed</option>
           <option value="REJECTED">Rejected</option>
         </select>
-      </div>
+      </PageHeader>
 
       {cancellationError && (
         <p role="alert" className="alert-error mb-4">
@@ -143,7 +147,7 @@ export default function PatientAppointmentsPage() {
         </p>
       )}
 
-      {loading && <p className="muted">Loading appointments...</p>}
+      {loading && <Skeleton label="Loading appointments..." />}
 
       {error && (
         <div className="alert-error">
@@ -159,26 +163,27 @@ export default function PatientAppointmentsPage() {
       )}
 
       {!loading && !error && appointments.length === 0 && (
-        <div className="empty">
+        <EmptyState icon="calendar">
           <p>No appointments here yet.</p>
           <Link href="/doctors" className="btn-primary mt-4">
+            <Icon name="search" />
             Find a doctor
           </Link>
-        </div>
+        </EmptyState>
       )}
 
       {!loading && !error && appointments.length > 0 && (
         <>
-          <div className="space-y-3">
+          <div className="stagger space-y-3">
             {appointments.map((appointment) => (
               <article
                 key={appointment.id}
-                className="card flex flex-wrap items-center gap-4"
+                className="card card-link flex flex-wrap items-center gap-4"
               >
-                <span className="avatar">
-                  {appointment.doctor.user.firstName.charAt(0)}
-                  {appointment.doctor.user.lastName.charAt(0)}
-                </span>
+                <Avatar
+                  firstName={appointment.doctor.user.firstName}
+                  lastName={appointment.doctor.user.lastName}
+                />
 
                 <div className="min-w-0 flex-1">
                   <h2 className="font-semibold">
@@ -206,6 +211,7 @@ export default function PatientAppointmentsPage() {
                       disabled={cancellingId === appointment.id}
                       className="btn-danger"
                     >
+                      <Icon name="x" />
                       {cancellingId === appointment.id
                         ? "Cancelling..."
                         : "Cancel"}
