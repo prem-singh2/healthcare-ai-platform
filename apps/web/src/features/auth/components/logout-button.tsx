@@ -31,9 +31,9 @@ export function LogoutButton() {
         type="button"
         onClick={handleLogout}
         disabled={loading}
-        className="rounded-lg border px-4 py-2 disabled:opacity-50"
+        className="btn-secondary"
       >
-        {loading ? "Signing out..." : "Logout"}
+        {loading ? "Signing out..." : "Log out"}
       </button>
 
       {error && (

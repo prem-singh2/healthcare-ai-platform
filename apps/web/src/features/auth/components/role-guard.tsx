@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { AppShell } from "@/components/app-shell";
 import { useAuth } from "@/features/auth/auth.context";
 import type { AuthUser } from "@/features/auth/auth.api";
 
@@ -38,10 +39,10 @@ export function RoleGuard({ allowedRoles, children }: RoleGuardProps) {
   if (loading || !user || !allowedRoles.includes(user.role)) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p>Verifying your access...</p>
+        <p className="muted">Verifying your access...</p>
       </div>
     );
   }
 
-  return <>{children}</>;
+  return <AppShell role={user.role}>{children}</AppShell>;
 }
