@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { DemoAccountsPanel } from "@/features/auth/components/demo-accounts-panel";
 
 const steps = [
   { title: "Find a doctor", text: "Browse specialists and their open times." },
@@ -17,7 +18,7 @@ export default function Home() {
         </Link>
       </header>
 
-      <main className="page flex flex-1 flex-col justify-center gap-12">
+      <main className="page flex flex-1 flex-col justify-center gap-12 pb-16">
         <div className="text-center">
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
             Doctor appointments, <span className="text-teal-700">made simple</span>
@@ -35,6 +36,8 @@ export default function Home() {
             </Link>
           </div>
         </div>
+
+        <DemoAccountsPanel />
 
         <ol className="grid gap-4 sm:grid-cols-3">
           {steps.map((step, index) => (
