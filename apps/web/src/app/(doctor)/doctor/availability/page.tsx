@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { LogoutButton } from "@/features/auth/components/logout-button";
 import {
   WEEKDAYS,
   deleteException,
@@ -17,9 +15,6 @@ import {
 
 type Row = { key: string; dayOfWeek: Weekday; start: string; end: string };
 
-const inputClasses = "rounded-lg border border-gray-300 px-3 py-2 text-sm";
-const buttonClasses =
-  "rounded-lg border px-4 py-2 text-sm disabled:opacity-50";
 
 export default function DoctorAvailabilityPage() {
   const [rows, setRows] = useState<Row[]>([]);
@@ -125,34 +120,24 @@ export default function DoctorAvailabilityPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6 text-gray-900 md:p-8">
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold">My Availability</h1>
-            <p className="mt-2 text-gray-600">
-              Times are in your timezone{timezone && ` (${timezone})`}.
-            </p>
-            <Link
-              href="/doctor/dashboard"
-              className="mt-2 inline-block text-sm text-blue-600 hover:underline"
-            >
-              ← Back to dashboard
-            </Link>
-          </div>
-
-          <LogoutButton />
-        </header>
+    <main className="page-narrow">
+      <div>
+        <div className="mb-6">
+          <h1 className="page-title">Availability</h1>
+          <p className="page-subtitle">
+            Times are in your timezone{timezone && ` (${timezone})`}.
+          </p>
+        </div>
 
         {error && (
-          <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-red-700">
+          <p role="alert" className="alert-error mb-4">
             {error}
           </p>
         )}
         {success && (
           <p
             role="status"
-            className="mb-4 rounded-lg bg-green-50 p-3 text-green-700"
+            className="alert-success mb-4"
           >
             {success}
           </p>
@@ -160,9 +145,9 @@ export default function DoctorAvailabilityPage() {
 
         <form
           onSubmit={handleSaveWeek}
-          className="mb-8 rounded-xl border border-gray-200 bg-white p-6"
+          className="card mb-6"
         >
-          <h2 className="mb-4 text-xl font-semibold">Weekly hours</h2>
+          <h2 className="section-title mb-4">Weekly hours</h2>
 
           {rows.length === 0 && (
             <p className="mb-4 text-sm text-gray-500">
@@ -180,11 +165,11 @@ export default function DoctorAvailabilityPage() {
                     dayOfWeek: event.target.value as Weekday,
                   })
                 }
-                className={inputClasses}
+                className="input"
               >
                 {WEEKDAYS.map((day) => (
                   <option key={day} value={day}>
-                    {day}
+                    {day.charAt(0) + day.slice(1).toLowerCase()}
                   </option>
                 ))}
               </select>
@@ -196,7 +181,7 @@ export default function DoctorAvailabilityPage() {
                 onChange={(event) =>
                   updateRow(row.key, { start: event.target.value })
                 }
-                className={inputClasses}
+                className="input"
               />
               <span>to</span>
               <input
@@ -207,7 +192,7 @@ export default function DoctorAvailabilityPage() {
                 onChange={(event) =>
                   updateRow(row.key, { end: event.target.value })
                 }
-                className={inputClasses}
+                className="input"
               />
               <button
                 type="button"
@@ -237,22 +222,22 @@ export default function DoctorAvailabilityPage() {
                   },
                 ])
               }
-              className={buttonClasses}
+              className="btn-secondary"
             >
               Add hours
             </button>
             <button
               type="submit"
               disabled={!loaded || saving}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="btn-primary"
             >
               Save weekly hours
             </button>
           </div>
         </form>
 
-        <section className="rounded-xl border border-gray-200 bg-white p-6">
-          <h2 className="mb-1 text-xl font-semibold">Special dates</h2>
+        <section className="card">
+          <h2 className="section-title mb-1">Special dates</h2>
           <p className="mb-4 text-sm text-gray-500">
             Take a day off, or use different hours on one date.
           </p>
@@ -267,7 +252,7 @@ export default function DoctorAvailabilityPage() {
               required
               value={date}
               onChange={(event) => setDate(event.target.value)}
-              className={inputClasses}
+              className="input"
             />
             <select
               aria-label="Type"
@@ -275,7 +260,7 @@ export default function DoctorAvailabilityPage() {
               onChange={(event) =>
                 setType(event.target.value as AvailabilityException["type"])
               }
-              className={inputClasses}
+              className="input"
             >
               <option value="CLOSED">Day off</option>
               <option value="CUSTOM_HOURS">Different hours</option>
@@ -289,7 +274,7 @@ export default function DoctorAvailabilityPage() {
                   required
                   value={start}
                   onChange={(event) => setStart(event.target.value)}
-                  className={inputClasses}
+                  className="input"
                 />
                 <input
                   aria-label="Special end time"
@@ -297,12 +282,12 @@ export default function DoctorAvailabilityPage() {
                   required
                   value={end}
                   onChange={(event) => setEnd(event.target.value)}
-                  className={inputClasses}
+                  className="input"
                 />
               </>
             )}
 
-            <button type="submit" disabled={saving} className={buttonClasses}>
+            <button type="submit" disabled={saving} className="btn-secondary">
               Save date
             </button>
           </form>
@@ -310,7 +295,7 @@ export default function DoctorAvailabilityPage() {
           {exceptions.map((exception) => (
             <div
               key={exception.date}
-              className="flex items-center justify-between border-t py-3 text-sm"
+              className="flex items-center justify-between border-t border-slate-200 py-3 text-sm"
             >
               <span>
                 {exception.date}:{" "}

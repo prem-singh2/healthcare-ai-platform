@@ -47,8 +47,8 @@ export function AddDoctorForm({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <details className="mb-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <summary className="cursor-pointer text-xl font-semibold text-gray-900">
+    <details className="card mb-6">
+      <summary className="section-title cursor-pointer">
         Add a doctor
       </summary>
 
@@ -63,17 +63,17 @@ export function AddDoctorForm({ onCreated }: { onCreated: () => void }) {
             autoComplete="off"
             aria-label={field.label}
             placeholder={field.label}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+            className="input"
           />
         ))}
 
         {error && (
-          <p role="alert" className="text-sm text-red-700 sm:col-span-2">
+          <p role="alert" className="alert-error sm:col-span-2">
             {error}
           </p>
         )}
         {success && (
-          <p role="status" className="text-sm text-green-700 sm:col-span-2">
+          <p role="status" className="alert-success sm:col-span-2">
             {success}
           </p>
         )}
@@ -81,7 +81,7 @@ export function AddDoctorForm({ onCreated }: { onCreated: () => void }) {
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50 sm:col-span-2"
+          className="btn-primary sm:col-span-2"
         >
           {saving ? "Creating..." : "Create doctor account"}
         </button>
