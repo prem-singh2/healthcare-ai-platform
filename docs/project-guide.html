@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CareBook: how the project works</title>
+<style>
+  :root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--teal:#0f766e;--cyan:#0e7490;--indigo:#4338ca;--card:#fff;
+    --grad:linear-gradient(135deg,#0f766e,#155e75 55%,#3730a3);--shadow:0 1px 2px #0f172a0a,0 10px 28px -10px #0f766e33}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:70px}
+  body{font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+    background:radial-gradient(60rem 40rem at 0 0,#ccfbf1,transparent 60%),radial-gradient(50rem 36rem at 100% 0,#e0e7ff,transparent 60%),#f8fafc fixed}
+  nav{position:sticky;top:0;z-index:9;display:flex;gap:4px;overflow-x:auto;padding:10px max(16px,calc((100% - 1080px)/2));background:#ffffffd9;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  nav a{white-space:nowrap;text-decoration:none;color:var(--mut);font-size:14px;font-weight:600;padding:6px 12px;border-radius:10px;transition:.2s}
+  nav a:hover,nav a.on{background:var(--grad);color:#fff}
+  main{max-width:1080px;margin:auto;padding:24px 16px 80px}
+  header{position:relative;overflow:hidden;background:var(--grad);color:#fff;border-radius:28px;padding:56px 28px;text-align:center;box-shadow:0 24px 48px -16px #3730a366}
+  header h1{font-size:clamp(30px,5vw,52px);line-height:1.15;position:relative}
+  header p{max-width:640px;margin:14px auto 0;color:#ccfbf1;position:relative}
+  .blob{position:absolute;border-radius:50%;background:#ffffff1a;animation:float 9s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-24px) scale(1.05)}}
+  section{margin-top:64px}
+  h2{font-size:26px;margin-bottom:4px}
+  h3{font-size:17px;margin-bottom:4px}
+  .sub{color:var(--mut);margin-bottom:20px}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);transition:transform .3s,box-shadow .3s}
+  .card.lift:hover{transform:translateY(-4px);box-shadow:0 22px 40px -14px #4338ca40}
+  .card ul{padding-left:18px;color:#334155;font-size:14.5px}
+  .ico{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;font-size:22px;background:var(--grad);color:#fff;margin-bottom:10px}
+  .pill{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;margin:0 6px 8px 0;font-size:14px;font-weight:600}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:#e2e8f0;border-radius:6px;padding:1px 6px}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:14px;padding:16px;overflow:auto;font-size:13.5px}
+  pre code{background:none;padding:0}
+  p code{overflow-wrap:anywhere}
+  button{font:600 14px inherit;font-family:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 16px;transition:.2s}
+  button:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow:var(--shadow)}
+  button.on{background:var(--grad);color:#fff;border-color:transparent}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .scroll{overflow-x:auto}
+  svg{display:block;width:100%;height:auto;min-width:720px}
+  svg text{font-family:inherit}
+  .node{cursor:pointer}
+  .node rect{fill:#fff;stroke:#cbd5e1;stroke-width:1.5;transition:.25s}
+  .node:hover rect,.node.on rect{stroke:var(--teal);stroke-width:3;fill:#f0fdfa}
+  .wire{stroke:#14b8a6;stroke-width:2.5;fill:none;stroke-dasharray:7 7;animation:dash 1s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-14}}
+  .steps{list-style:none}
+  .steps li{display:flex;gap:14px;padding:12px;border-radius:14px;opacity:.38;transition:.4s;cursor:pointer}
+  .steps li.done{opacity:1}
+  .steps li.now{opacity:1;background:#f0fdfa;box-shadow:inset 4px 0 var(--teal);transform:translateX(6px)}
+  .num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#fff;font-weight:700;font-size:14px}
+  .who{font-size:12px;font-weight:700;color:var(--indigo);text-transform:uppercase;letter-spacing:.05em}
+  .state{cursor:pointer}
+  .state rect{stroke-width:2;transition:.3s}
+  .state:hover rect{filter:brightness(.95)}
+  .edge{stroke:#cbd5e1;stroke-width:2;fill:none;transition:.3s}
+  .edge.on{stroke:var(--indigo);stroke-width:3.5;stroke-dasharray:8 6;animation:dash .8s linear infinite}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+  .slots button.off{opacity:.35;text-decoration:line-through;pointer-events:none}
+  details{margin-left:14px;border-left:2px solid var(--line);padding-left:10px}
+  summary{cursor:pointer;font-weight:600;padding:3px 0}
+  .file{margin-left:30px;font-size:14px}
+  .file b,summary b{font-family:ui-monospace,Consolas,monospace;font-weight:600}
+  .file span,summary span{color:var(--mut);font-weight:400;font-size:13.5px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .m{font:700 11px ui-monospace,monospace;padding:2px 8px;border-radius:6px;color:#fff;background:var(--teal)}
+  .POST{background:var(--indigo)}.PUT,.PATCH{background:#b45309}.DELETE{background:#be123c}
+  input{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:12px;width:100%;margin-bottom:10px}
+  .reveal{opacity:0;transform:translateY(24px);transition:.7s cubic-bezier(.22,1,.36,1)}
+  .reveal.in{opacity:1;transform:none}
+  footer{text-align:center;color:var(--mut);margin-top:60px;font-size:14px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="#about">About</a><a href="#roles">Roles</a><a href="#arch">Architecture</a><a href="#flows">Flows</a>
+  <a href="#life">Lifecycle</a><a href="#slots">Slots</a><a href="#data">Database</a><a href="#folders">Folders</a>
+  <a href="#api">API</a><a href="#safety">Security</a><a href="#run">Run it</a><a href="#status">Status</a>
+</nav>
+<main>
+<header>
+  <span class="blob" style="width:240px;height:240px;top:-90px;left:-60px"></span>
+  <span class="blob" style="width:300px;height:300px;bottom:-160px;right:-70px;animation-delay:-4s"></span>
+  <h1>CareBook<br>Healthcare Appointment Platform</h1>
+  <p>Patients book doctors, doctors manage their day, admins run the platform. This page explains the whole project, from the first click to the database row.</p>
+</header>
+
+<section id="about" class="reveal">
+  <h2>What is it about?</h2>
+  <p class="sub">A production-style appointment booking app, built as a learning project. It uses synthetic data only and gives no medical advice.</p>
+  <div class="grid">
+    <div class="card lift"><div class="ico">❓</div><h3>The problem</h3>A clinic needs patients to pick a free time without two people getting the same one.</div>
+    <div class="card lift"><div class="ico">💡</div><h3>The solution</h3>Doctors publish working hours. The system calculates free 30-minute slots and books them safely.</div>
+    <div class="card lift"><div class="ico">🧭</div><h3>The idea behind the code</h3>A modular monolith: one API, split into clear modules. PostgreSQL is the single source of truth.</div>
+  </div>
+  <p style="margin-top:20px">
+    <span class="pill">Next.js 16</span><span class="pill">React 19</span><span class="pill">Tailwind CSS 4</span><span class="pill">Fastify 5</span>
+    <span class="pill">TypeScript</span><span class="pill">Zod</span><span class="pill">Prisma 7</span><span class="pill">PostgreSQL 17</span><span class="pill">Docker</span>
+  </p>
+</section>
+
+<section id="roles" class="reveal">
+  <h2>Who uses it?</h2>
+  <p class="sub">Three roles. The API checks the role on every protected request.</p>
+  <div class="grid">
+    <div class="card lift"><div class="ico">🧑</div><h3>Patient</h3><ul><li>Register and sign in</li><li>Find doctors by name or specialty</li><li>Book an open slot</li><li>Cancel a pending or confirmed visit</li><li>See history and notifications</li></ul></div>
+    <div class="card lift"><div class="ico">🩺</div><h3>Doctor</h3><ul><li>Set weekly working hours</li><li>Take a day off or set special hours</li><li>Confirm or reject requests</li><li>Complete or cancel confirmed visits</li></ul></div>
+    <div class="card lift"><div class="ico">🛡️</div><h3>Admin</h3><ul><li>Create doctor accounts</li><li>Activate or deactivate doctors</li><li>See every appointment</li><li>See totals by status</li></ul></div>
+  </div>
+</section>
+
+<section id="arch" class="reveal">
+  <h2>How it fits together</h2>
+  <p class="sub">The moving dot is a request. Click a box to see what it does.</p>
+  <div class="card scroll">
+    <svg viewBox="0 0 1000 190" role="img" aria-label="Browser to Next.js to Fastify to Prisma to PostgreSQL">
+      <path id="road" class="wire" d="M150 95H230M370 95H440M580 95H650M790 95H850"/>
+      <g class="node on" data-k="browser"><rect x="10" y="55" width="140" height="80" rx="16"/><text x="80" y="92" text-anchor="middle" font-size="26">🖥️</text><text x="80" y="118" text-anchor="middle" font-weight="700">Browser</text></g>
+      <g class="node" data-k="next"><rect x="230" y="55" width="140" height="80" rx="16"/><text x="300" y="92" text-anchor="middle" font-size="26">▲</text><text x="300" y="118" text-anchor="middle" font-weight="700">Next.js (BFF)</text></g>
+      <g class="node" data-k="api"><rect x="440" y="55" width="140" height="80" rx="16"/><text x="510" y="92" text-anchor="middle" font-size="26">⚡</text><text x="510" y="118" text-anchor="middle" font-weight="700">Fastify API</text></g>
+      <g class="node" data-k="prisma"><rect x="650" y="55" width="140" height="80" rx="16"/><text x="720" y="92" text-anchor="middle" font-size="26">🔷</text><text x="720" y="118" text-anchor="middle" font-weight="700">Prisma</text></g>
+      <g class="node" data-k="db"><rect x="850" y="55" width="140" height="80" rx="16"/><text x="920" y="92" text-anchor="middle" font-size="26">🐘</text><text x="920" y="118" text-anchor="middle" font-weight="700">PostgreSQL</text></g>
+      <circle r="8" fill="#4338ca"><animateMotion dur="3.5s" repeatCount="indefinite" path="M80 40H920"/></circle>
+      <text x="300" y="170" text-anchor="middle" font-size="13" fill="#64748b">localhost:3000</text>
+      <text x="510" y="170" text-anchor="middle" font-size="13" fill="#64748b">localhost:4000/api/v1</text>
+      <text x="920" y="170" text-anchor="middle" font-size="13" fill="#64748b">localhost:5432</text>
+    </svg>
+  </div>
+  <div class="card" id="info" style="margin-top:12px" aria-live="polite"></div>
+  <h3 style="margin-top:24px">Layers inside the API</h3>
+  <div class="grid">
+    <div class="card lift"><h3>1. Routes</h3>Check login and role, validate input with Zod.</div>
+    <div class="card lift"><h3>2. Services</h3>Business rules, such as "no booking in the past".</div>
+    <div class="card lift"><h3>3. Repositories</h3>The database queries and transactions.</div>
+  </div>
+</section>
+
+<section id="flows" class="reveal">
+  <h2>Main flows, step by step</h2>
+  <p class="sub">Choose a flow, then press Play or click any step.</p>
+  <div class="row" id="tabs"></div>
+  <div class="row"><button id="play">▶ Play</button><button id="next">Next step</button></div>
+  <div class="card"><ol class="steps" id="steps"></ol></div>
+</section>
+
+<section id="life" class="reveal">
+  <h2>Life of an appointment</h2>
+  <p class="sub">Click a status to see where it can go next.</p>
+  <div class="card scroll">
+    <svg viewBox="0 0 860 320" id="machine">
+      <path class="edge" data-from="PENDING" d="M190 110 H350"/><text x="270" y="98" text-anchor="middle" font-size="13">doctor confirms</text>
+      <path class="edge" data-from="CONFIRMED" d="M510 110 H670"/><text x="590" y="98" text-anchor="middle" font-size="13">doctor completes</text>
+      <path class="edge" data-from="PENDING" d="M110 135 V240"/><text x="118" y="195" font-size="13">doctor rejects</text>
+      <path class="edge" data-from="PENDING" d="M160 135 L370 245"/><text x="272" y="180" font-size="13">patient cancels</text>
+      <path class="edge" data-from="CONFIRMED" d="M430 135 V240"/><text x="440" y="195" font-size="13">patient or doctor cancels</text>
+      <g class="state" data-s="PENDING"><rect x="30" y="85" width="160" height="50" rx="25" fill="#fef3c7" stroke="#d97706"/><text x="110" y="116" text-anchor="middle" font-weight="700">PENDING</text></g>
+      <g class="state" data-s="CONFIRMED"><rect x="350" y="85" width="160" height="50" rx="25" fill="#d1fae5" stroke="#059669"/><text x="430" y="116" text-anchor="middle" font-weight="700">CONFIRMED</text></g>
+      <g class="state" data-s="COMPLETED"><rect x="670" y="85" width="160" height="50" rx="25" fill="#e0f2fe" stroke="#0284c7"/><text x="750" y="116" text-anchor="middle" font-weight="700">COMPLETED</text></g>
+      <g class="state" data-s="REJECTED"><rect x="30" y="240" width="160" height="50" rx="25" fill="#ffe4e6" stroke="#e11d48"/><text x="110" y="271" text-anchor="middle" font-weight="700">REJECTED</text></g>
+      <g class="state" data-s="CANCELLED"><rect x="350" y="240" width="160" height="50" rx="25" fill="#e2e8f0" stroke="#64748b"/><text x="430" y="271" text-anchor="middle" font-weight="700">CANCELLED</text></g>
+      <text x="30" y="40" font-size="13" fill="#64748b">A new booking starts here ↓</text>
+    </svg>
+  </div>
+  <p id="stateInfo" class="card" style="margin-top:12px" aria-live="polite"></p>
+</section>
+
+<section id="slots" class="reveal">
+  <h2>How free slots are calculated</h2>
+  <p class="sub">Slots are never stored. They are worked out on each request. Try it: change the day, or click a slot to book it.</p>
+  <div class="card">
+    <p style="margin-bottom:10px">Weekly hours in this example: <code>10:00 to 13:00</code></p>
+    <div class="row">
+      <button data-t="off">Day off</button><button data-t="custom">Special hours 15:00 to 17:00</button>
+      <button data-t="late">It is already 11:00</button><button data-t="reset">Reset</button>
+    </div>
+    <div class="slots" id="grid"></div>
+    <p id="why" class="sub" style="margin:12px 0 0"></p>
+  </div>
+  <pre style="margin-top:12px"><code>hours  = date exception (CLOSED or CUSTOM_HOURS), otherwise weekly hours
+slots  = cut hours into 30 minute pieces, in the doctor's timezone
+free   = slots - PENDING/CONFIRMED appointments - times already started
+(a deactivated doctor has no slots at all)</code></pre>
+</section>
+
+<section id="data" class="reveal">
+  <h2>Database</h2>
+  <p class="sub">Eight tables. A line means "belongs to".</p>
+  <div class="card scroll">
+    <svg viewBox="0 0 900 430" id="er" role="img" aria-label="Database tables and their relations"></svg>
+  </div>
+  <p class="sub" style="margin-top:10px">An exclusion constraint on <code>appointments</code> stops two active bookings for one doctor from overlapping, even if the application code has a mistake.</p>
+</section>
+
+<section id="folders" class="reveal">
+  <h2>Folder structure</h2>
+  <p class="sub">Click a folder to open it.</p>
+  <div class="row"><button id="openAll">Open all</button><button id="closeAll">Close all</button></div>
+  <div class="card" id="tree"></div>
+</section>
+
+<section id="api" class="reveal">
+  <h2>API reference</h2>
+  <p class="sub">All paths start with <code>/api/v1</code>. The API also has <code>/health</code> and <code>/health/database</code>.</p>
+  <div class="card scroll"><input id="search" type="search" placeholder="Filter, for example doctor or POST" aria-label="Filter endpoints">
+    <table><thead><tr><th>Method</th><th>Path</th><th>Who</th><th>Does</th></tr></thead><tbody id="routes"></tbody></table></div>
+</section>
+
+<section id="safety" class="reveal">
+  <h2>Security</h2>
+  <div class="grid" style="margin-top:16px">
+    <div class="card lift"><div class="ico">🔑</div><h3>Passwords</h3>Stored as Argon2id hashes. 10 login attempts per email per minute.</div>
+    <div class="card lift"><div class="ico">🍪</div><h3>Tokens</h3>A 15 minute JWT in an HttpOnly cookie, so page scripts cannot read it.</div>
+    <div class="card lift"><div class="ico">🚧</div><h3>Forged requests</h3>Next.js routes that change data check the request origin.</div>
+    <div class="card lift"><div class="ico">👤</div><h3>Ownership</h3>Your identity comes from the token, never from the request body.</div>
+    <div class="card lift"><div class="ico">⛔</div><h3>Deactivation</h3>The API checks the account on every request, so access stops at once.</div>
+  </div>
+</section>
+
+<section id="run" class="reveal">
+  <h2>Run it on your computer</h2>
+  <p class="sub">Needs Node 22+ and Docker. Fill in <code>.env</code> (copy <code>.env.example</code>) and put <code>NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1</code> in <code>apps/web/.env.local</code>.</p>
+  <pre><code>npm install
+docker compose up -d                 # in the Ubuntu terminal if Docker runs in WSL
+cd apps/api
+npx prisma migrate deploy
+npx prisma generate
+cd ../..
+npm run seed:demo -w @healthcare/api # demo data
+
+npm run dev -w @healthcare/api       # terminal 1
+npm run dev -w web                   # terminal 2, then open http://localhost:3000</code></pre>
+  <div class="card scroll" style="margin-top:12px">
+    <table><tr><th>Demo role</th><th>Email</th><th>Password</th></tr>
+      <tr><td>Patient</td><td>patient@demo.test</td><td rowspan="3"><code>Demo@1234567</code></td></tr>
+      <tr><td>Doctor</td><td>doctor@demo.test</td></tr><tr><td>Admin</td><td>admin@demo.test</td></tr></table>
+    <p class="sub" style="margin:10px 0 0">These are public. Never seed them on a real deployment, and set <code>NEXT_PUBLIC_DEMO_MODE=false</code> there.</p>
+  </div>
+</section>
+
+<section id="status" class="reveal">
+  <h2>Testing and status</h2>
+  <div class="grid" style="margin-top:16px">
+    <div class="card lift"><h3>✅ Checked automatically</h3><ul><li>API unit tests (no database needed)</li><li>End-to-end flow on real PostgreSQL</li><li>Type check, lint, build, dependency audit</li><li>GitHub Actions runs these on every push to main</li></ul></div>
+    <div class="card lift"><h3>🕒 Not built yet</h3><ul><li>AI document assistant (RAG), agents, MCP</li><li>Kafka, Redis, email or SMS</li><li>Deployment and monitoring</li><li>Refresh tokens, password reset, profile editing</li></ul></div>
+  </div>
+</section>
+<footer>CareBook project guide. More detail: <code>README.md</code> and <code>docs/PROJECT_MASTER.md</code>.</footer>
+</main>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+// Architecture boxes
+const INFO = {
+  browser: ["Browser", "Shows the React pages. It only ever talks to Next.js, using same-origin requests."],
+  next: ["Next.js as a backend-for-frontend", "Serves pages, keeps the token in an HttpOnly cookie, and forwards calls to the API. proxy.ts redirects visitors who are not allowed on a page."],
+  api: ["Fastify API", "Owns every rule: authentication, roles, validation, booking. Modules: auth, patients, doctors, appointments, notifications."],
+  prisma: ["Prisma", "A typed database client. schema.prisma describes the tables and migrations change them."],
+  db: ["PostgreSQL", "Stores everything and protects consistency with unique keys, transactions and an exclusion constraint. Runs in Docker."],
+};
+function showInfo(k) {
+  $$(".node").forEach(n => n.classList.toggle("on", n.dataset.k === k));
+  $("#info").innerHTML = `<h3>${INFO[k][0]}</h3>${INFO[k][1]}`;
+}
+$$(".node").forEach(n => n.onclick = () => showInfo(n.dataset.k));
+showInfo("browser");
+
+// Step-by-step flows
+const FLOWS = {
+  "Sign in": [
+    ["Browser", "You submit email and password to <code>/api/auth/login</code>."],
+    ["Next.js", "Checks the request origin and forwards it to the API."],
+    ["API", "Applies the rate limit and validates the input."],
+    ["API", "Finds the user, verifies the Argon2id hash, then checks the account is active."],
+    ["API", "Signs a 15 minute JWT holding the user id and role."],
+    ["Next.js", "Puts the token in an HttpOnly cookie. You land on your role's dashboard."]],
+  "Book a visit": [
+    ["Patient", "Opens a doctor and picks a date."],
+    ["API", "Calculates the free slots for that date."],
+    ["Patient", "Picks a time and confirms."],
+    ["API", "Checks: patient token, doctor active, time in the future, slot still free."],
+    ["Database", "Takes a lock for this doctor, so simultaneous bookings queue up."],
+    ["Database", "Inserts the appointment as PENDING. The exclusion constraint rejects overlaps (HTTP 409)."],
+    ["Database", "Saves the doctor's notification in the same transaction. Both succeed or neither does."]],
+  "Doctor confirms": [
+    ["Doctor", "Sees the pending request on the dashboard."],
+    ["Next.js", "Forwards the confirm action with the doctor's token."],
+    ["API", "Finds the doctor profile from the token."],
+    ["Database", "Updates only if the appointment belongs to this doctor AND is still PENDING."],
+    ["Database", "Creates the patient's notification in the same transaction."],
+    ["Patient", "Sees CONFIRMED and a new notification."]],
+  "Add a doctor": [
+    ["Admin", "Fills in the Add a doctor form."],
+    ["API", "Checks the ADMIN role and validates the details."],
+    ["Database", "Creates the user and doctor profile in one transaction."],
+    ["Doctor", "Signs in and sets working hours."],
+    ["Patient", "Can now see open slots and book."]],
+};
+let flow, step, timer;
+function paint() {
+  $$("#steps li").forEach((li, i) => { li.className = i === step ? "now" : i < step ? "done" : ""; });
+}
+function stop() { clearInterval(timer); timer = null; $("#play").textContent = "▶ Play"; }
+function choose(name) {
+  stop(); flow = name; step = 0;
+  $$("#tabs button").forEach(b => b.classList.toggle("on", b.textContent === name));
+  $("#steps").innerHTML = FLOWS[name].map(([who, text], i) => `<li><span class="num">${i + 1}</span><div><div class="who">${who}</div>${text}</div></li>`).join("");
+  $$("#steps li").forEach((li, i) => li.onclick = () => { stop(); step = i; paint(); });
+  paint();
+}
+function advance() { step = (step + 1) % FLOWS[flow].length; paint(); }
+Object.keys(FLOWS).forEach(name => {
+  const b = document.createElement("button"); b.textContent = name; b.onclick = () => choose(name); $("#tabs").append(b);
+});
+$("#next").onclick = () => { stop(); advance(); };
+$("#play").onclick = () => {
+  if (timer) return stop();
+  $("#play").textContent = "⏸ Pause";
+  timer = setInterval(() => { advance(); if (step === FLOWS[flow].length - 1) stop(); }, 1600);
+};
+choose("Book a visit");
+
+// Appointment lifecycle
+const STATES = {
+  PENDING: "Waiting for the doctor. Can become CONFIRMED, REJECTED or CANCELLED. It already blocks the slot.",
+  CONFIRMED: "Accepted. Can become COMPLETED or CANCELLED. It blocks the slot.",
+  COMPLETED: "The visit happened. Final: nothing changes it.",
+  REJECTED: "The doctor declined. Final, and the slot is free again.",
+  CANCELLED: "Called off by the patient or doctor. Final, and the slot is free again.",
+};
+function pick(s) {
+  $$("#machine .edge").forEach(e => e.classList.toggle("on", e.dataset.from === s));
+  $$(".state rect").forEach(r => r.style.strokeWidth = r.parentNode.dataset.s === s ? 5 : 2);
+  $("#stateInfo").innerHTML = `<b>${s}</b>: ${STATES[s]}`;
+}
+$$(".state").forEach(g => g.onclick = () => pick(g.dataset.s));
+pick("PENDING");
+
+// Slot calculator
+const view = { off: false, custom: false, late: false, booked: new Set() };
+const clock = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+function drawSlots() {
+  const [from, to] = view.custom ? [900, 1020] : [600, 780];
+  const grid = $("#grid"); grid.innerHTML = "";
+  let free = 0;
+  if (!view.off) for (let m = from; m < to; m += 30) {
+    const past = view.late && m <= 660, taken = view.booked.has(m);
+    const b = document.createElement("button");
+    b.textContent = clock(m) + (taken ? " booked" : "");
+    b.className = past || taken ? "off" : "";
+    if (!past && !taken) { free++; b.onclick = () => { view.booked.add(m); drawSlots(); }; }
+    grid.append(b);
+  }
+  $("#why").textContent = view.off ? "A CLOSED exception removes the whole day." : `${free} free slot(s).` +
+    (view.custom ? " Special hours replace the weekly hours." : "") + (view.late ? " Times up to 11:00 have started." : "");
+  $$("[data-t]").forEach(b => b.classList.toggle("on", !!view[b.dataset.t]));
+}
+$$("[data-t]").forEach(b => b.onclick = () => {
+  const t = b.dataset.t;
+  if (t === "reset") { view.off = view.custom = view.late = false; view.booked.clear(); }
+  else view[t] = !view[t];
+  drawSlots();
+});
+drawSlots();
+
+// Database diagram boxes: [x, y, name, columns]
+const TABLES = [
+  [360, 20, "users", "email, role, is_active"],
+  [40, 130, "notifications", "message, read_at"],
+  [260, 130, "patient_profiles", "user_id, date_of_birth"],
+  [560, 130, "doctor_profiles", "specialty, license, timezone"],
+  [260, 240, "appointments", "start_at, end_at, status"],
+  [480, 240, "weekly_availability", "day, start, end"],
+  [700, 240, "exceptions", "date, CLOSED / CUSTOM"],
+  [700, 350, "exception_windows", "start, end"],
+];
+$("#er").innerHTML = `<path class="wire" d="M450 80V105 M130 130V105H650V130 M350 105V130 M350 190V240 M650 190V215 M400 240V215H790V240 M570 215V240 M790 300V350"/>` +
+  TABLES.map(([x, y, name, cols]) => `<g class="node"><rect x="${x}" y="${y}" width="180" height="60" rx="12"/><text x="${x + 90}" y="${y + 26}" text-anchor="middle" font-weight="700">${name}</text><text x="${x + 90}" y="${y + 45}" text-anchor="middle" font-size="12" fill="#64748b">${cols}</text></g>`).join("");
+
+// Folder tree: [name, description, children?]
+const TREE = [
+  ["apps/", "the two applications", [
+    ["api/", "Fastify backend", [
+      ["prisma/", "database", [["schema.prisma", "table definitions"], ["migrations/", "SQL history"]]],
+      ["src/", "source code", [
+        ["app.ts", "builds the server and registers modules"], ["server.ts", "starts it"],
+        ["infrastructure/", "database and JWT plugins"], ["common/", "shared error types"],
+        ["modules/", "one folder per feature", [
+          ["auth/", "register, login, role checks"], ["patients/", "patient profile"],
+          ["doctors/", "doctor accounts and availability"], ["appointments/", "slots, booking, lifecycle"],
+          ["notifications/", "in-app messages"]]],
+        ["integration/", "end-to-end test"], ["scripts/", "make-admin and demo data"]]]]],
+    ["web/", "Next.js frontend", [
+      ["src/app/", "pages and server routes", [
+        ["(auth)/", "login and register"], ["(patient)/", "patient screens"], ["(doctor)/", "doctor screens"],
+        ["(admin)/", "admin screens"], ["notifications/", "shared by all roles"], ["api/", "routes that forward to the backend"]]],
+      ["src/features/", "API calls, types and parts per feature"], ["src/components/", "shared UI pieces"],
+      ["src/lib/", "request helpers and origin check"], ["src/proxy.ts", "page protection"]]]]],
+  ["docs/", "PROJECT_MASTER.md and this guide"],
+  [".github/", "CI workflow"],
+  ["docker-compose.yml", "local PostgreSQL"],
+];
+const draw = items => items.map(([name, text, kids]) => kids
+  ? `<details><summary><b>📁 ${name}</b> <span>${text}</span></summary>${draw(kids)}</details>`
+  : `<div class="file"><b>${name.endsWith("/") ? "📁" : "📄"} ${name}</b> <span>${text}</span></div>`).join("");
+$("#tree").innerHTML = draw(TREE);
+$("#tree details").open = true;
+$("#openAll").onclick = () => $$("#tree details").forEach(d => d.open = true);
+$("#closeAll").onclick = () => $$("#tree details").forEach(d => d.open = false);
+
+// API table
+const ROUTES = `POST|/auth/register|anyone|create a patient account
+POST|/auth/login|anyone|sign in
+GET|/auth/me|signed in|who am I
+GET|/auth/admin-check|admin|role demonstration
+GET|/patients/me|signed in|my patient profile
+GET|/doctors|anyone|list doctors
+GET|/doctors/:doctorId|anyone|one doctor
+POST|/doctors|admin|create a doctor
+PATCH|/doctors/:doctorId/status|admin|activate or deactivate
+GET|/doctors/me/availability|doctor|my hours and exceptions
+PUT|/doctors/me/availability/weekly|doctor|replace weekly hours
+PUT|/doctors/me/availability/exceptions/:date|doctor|set a special date
+DELETE|/doctors/me/availability/exceptions/:date|doctor|remove it
+GET|/appointments/availability|anyone|free slots
+POST|/appointments|patient|book
+GET|/appointments|patient|my history
+POST|/appointments/:id/cancel|patient|cancel my visit
+GET|/appointments/doctor/me|doctor|my appointments
+POST|/appointments/:id/confirm|doctor|confirm
+POST|/appointments/:id/reject|doctor|reject
+POST|/appointments/:id/complete|doctor|complete
+POST|/appointments/doctor/:id/cancel|doctor|cancel a confirmed visit
+GET|/appointments/admin|admin|all appointments
+GET|/appointments/admin/statistics|admin|totals by status
+GET|/notifications/me|signed in|my notifications
+POST|/notifications/me/read|signed in|mark all read`.split("\n").map(r => r.split("|"));
+function drawRoutes(q = "") {
+  $("#routes").innerHTML = ROUTES.filter(r => r.join(" ").toLowerCase().includes(q.toLowerCase()))
+    .map(([m, p, who, what]) => `<tr><td><span class="m ${m}">${m}</span></td><td><code>${p}</code></td><td>${who}</td><td>${what}</td></tr>`).join("");
+}
+$("#search").oninput = e => drawRoutes(e.target.value);
+drawRoutes();
+
+// Fade sections in, and highlight the current one in the menu
+const reveal = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { threshold: .05 });
+$$(".reveal").forEach(s => reveal.observe(s));
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) $$("nav a").forEach(a => a.classList.toggle("on", a.hash === "#" + e.target.id));
+}), { rootMargin: "-40% 0px -55% 0px" });
+$$("section").forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
