@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/auth.context";
 
@@ -33,6 +34,7 @@ export function LogoutButton() {
         disabled={loading}
         className="btn-secondary"
       >
+        <Icon name="logout" />
         {loading ? "Signing out..." : "Log out"}
       </button>
 
