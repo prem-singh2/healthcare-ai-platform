@@ -210,6 +210,26 @@ describe("Appointment flow", { skip: !databaseUrl }, () => {
     assert.equal(read.body.data.unreadCount, 0);
   });
 
+  it("answers 201 or 409, never 500, when many requests collide", async () => {
+    const response = await call(
+      "GET",
+      `/appointments/availability?doctorId=${doctorId}&date=2099-01-12`,
+    );
+
+    for (const slot of response.body.data.slots as { startAt: string }[]) {
+      const results = await Promise.all(
+        Array.from({ length: 8 }, (_, index) =>
+          book(index % 2 ? "asha" : "bilal", slot.startAt),
+        ),
+      );
+
+      assert.deepEqual(
+        results.map((result) => result.status).sort(),
+        [201, 409, 409, 409, 409, 409, 409, 409],
+      );
+    }
+  });
+
   it("keeps roles apart", async () => {
     assert.equal(
       (await call("GET", "/appointments/admin", { as: "asha" })).status,

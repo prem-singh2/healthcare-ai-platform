@@ -116,6 +116,11 @@ export function createAppointmentRepository(prisma: PrismaClient) {
       endAt: Date;
     }) {
       return prisma.$transaction(async (tx) => {
+        // Queue bookings for the same doctor. Without this, simultaneous
+        // inserts can deadlock on the overlap constraint and fail with a 500.
+        // The constraint is still what prevents double booking.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${data.doctorId}))`;
+
         const appointment = await tx.appointment.create({
           data: {
             patientId: data.patientId,
