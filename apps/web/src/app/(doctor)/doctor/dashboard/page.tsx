@@ -11,6 +11,7 @@ import {
 import type {
   DoctorAppointment,
   AppointmentPagination,
+  AppointmentHistoryFilterStatus,
 } from "@/features/appointments/appointment.types";
 
 const actionPastTense: Record<DoctorAppointmentAction, string> = {
@@ -20,6 +21,16 @@ const actionPastTense: Record<DoctorAppointmentAction, string> = {
   "doctor-cancel": "cancelled",
 };
 
+const tabs: { value: AppointmentHistoryFilterStatus | "ALL"; label: string }[] =
+  [
+    { value: "ALL", label: "All" },
+    { value: "PENDING", label: "Pending" },
+    { value: "CONFIRMED", label: "Confirmed" },
+    { value: "COMPLETED", label: "Completed" },
+    { value: "CANCELLED", label: "Cancelled" },
+    { value: "REJECTED", label: "Rejected" },
+  ];
+
 export default function DoctorDashboardPage() {
   const [appointments, setAppointments] = useState<DoctorAppointment[]>([]);
   const [timezone, setTimezone] = useState("UTC");
@@ -27,6 +38,9 @@ export default function DoctorDashboardPage() {
     null,
   );
   const [page, setPage] = useState(1);
+  const [filter, setFilter] = useState<AppointmentHistoryFilterStatus | "ALL">(
+    "ALL",
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -42,6 +56,7 @@ export default function DoctorDashboardPage() {
       const result = await getDoctorAppointmentHistory({
         page,
         limit: 10,
+        ...(filter !== "ALL" && { status: filter }),
       });
 
       if (result.success === false) {
@@ -57,7 +72,7 @@ export default function DoctorDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [page]);
+  }, [page, filter]);
 
   useEffect(() => {
     async function run() {
@@ -112,6 +127,23 @@ export default function DoctorDashboardPage() {
         </p>
       </div>
 
+      <div className="mb-4 flex flex-wrap gap-2" aria-label="Filter by status">
+        {tabs.map((tab) => (
+          <button
+            key={tab.value}
+            type="button"
+            aria-pressed={filter === tab.value}
+            onClick={() => {
+              setFilter(tab.value);
+              setPage(1);
+            }}
+            className={`btn rounded-full ${filter === tab.value ? "bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-teal-600"}`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {actionError && <p className="alert-error mb-4">{actionError}</p>}
       {actionSuccess && <p className="alert-success mb-4">{actionSuccess}</p>}
 
@@ -131,7 +163,7 @@ export default function DoctorDashboardPage() {
       )}
 
       {!loading && !error && appointments.length === 0 && (
-        <p className="empty">No appointments yet.</p>
+        <p className="empty">No appointments to show.</p>
       )}
 
       {!loading && !error && appointments.length > 0 && (

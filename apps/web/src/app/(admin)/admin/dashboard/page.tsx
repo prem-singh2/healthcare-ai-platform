@@ -125,14 +125,17 @@ export default function AdminDashboardPage() {
       {!statisticsLoading && !statisticsError && statistics && (
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {[
-            { label: "Total", value: statistics.total },
-            { label: "Pending", value: statistics.pending },
-            { label: "Confirmed", value: statistics.confirmed },
-            { label: "Completed", value: statistics.completed },
-            { label: "Cancelled", value: statistics.cancelled },
-            { label: "Rejected", value: statistics.rejected },
+            { label: "Total", value: statistics.total, color: "border-t-teal-600" },
+            { label: "Pending", value: statistics.pending, color: "border-t-amber-500" },
+            { label: "Confirmed", value: statistics.confirmed, color: "border-t-emerald-500" },
+            { label: "Completed", value: statistics.completed, color: "border-t-sky-500" },
+            { label: "Cancelled", value: statistics.cancelled, color: "border-t-slate-400" },
+            { label: "Rejected", value: statistics.rejected, color: "border-t-red-500" },
           ].map((item) => (
-            <div key={item.label} className="card sm:p-4">
+            <div
+              key={item.label}
+              className={`card border-t-4 sm:p-4 ${item.color}`}
+            >
               <dt className="muted">{item.label}</dt>
               <dd className="mt-1 text-3xl font-semibold">{item.value}</dd>
             </div>

@@ -6,9 +6,17 @@ import {
   getPatientProfile,
   type PatientProfile,
 } from "@/features/patient/patient.api";
+import { Icon, type IconName } from "@/components/icons";
 import { StatusBadge } from "@/components/status-badge";
 import { getPatientAppointmentHistory } from "@/features/appointments/appointment.api";
 import type { PatientAppointment } from "@/features/appointments/appointment.types";
+
+const actions: { href: string; icon: IconName; title: string; text: string }[] =
+  [
+    { href: "/doctors", icon: "search", title: "Find doctors", text: "Browse by specialty" },
+    { href: "/appointments", icon: "calendar", title: "My appointments", text: "History and cancellations" },
+    { href: "/notifications", icon: "bell", title: "Notifications", text: "Updates from your doctors" },
+  ];
 
 export default function PatientDashboardPage() {
   const [profile, setProfile] = useState<PatientProfile | null>(null);
@@ -90,6 +98,24 @@ export default function PatientDashboardPage() {
           Book an appointment
         </Link>
       </section>
+
+      <nav aria-label="Quick actions" className="mt-6 grid gap-4 sm:grid-cols-3">
+        {actions.map((action) => (
+          <Link
+            key={action.href}
+            href={action.href}
+            className="card card-link flex items-center gap-4"
+          >
+            <span className="avatar">
+              <Icon name={action.icon} className="h-6 w-6" />
+            </span>
+            <span>
+              <span className="block font-semibold">{action.title}</span>
+              <span className="muted block">{action.text}</span>
+            </span>
+          </Link>
+        ))}
+      </nav>
 
       {upcoming && (
         <section className="mt-8">

@@ -10,6 +10,7 @@ export default function DoctorsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [specialty, setSpecialty] = useState("");
 
   useEffect(() => {
     async function loadDoctors() {
@@ -44,7 +45,9 @@ export default function DoctorsPage() {
   }
 
   const query = search.trim().toLowerCase();
+  const specialties = [...new Set(doctors.map((item) => item.specialty))].sort();
   const matches = doctors.filter((doctor) =>
+    (!specialty || doctor.specialty === specialty) &&
     `${doctor.user.firstName} ${doctor.user.lastName} ${doctor.specialty}`
       .toLowerCase()
       .includes(query),
@@ -67,9 +70,23 @@ export default function DoctorsPage() {
         />
       </div>
 
+      <div className="mb-6 flex flex-wrap gap-2" aria-label="Filter by specialty">
+        {["", ...specialties].map((item) => (
+          <button
+            key={item || "all"}
+            type="button"
+            aria-pressed={specialty === item}
+            onClick={() => setSpecialty(item)}
+            className={`btn rounded-full ${specialty === item ? "bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-teal-600"}`}
+          >
+            {item || "All specialties"}
+          </button>
+        ))}
+      </div>
+
       {matches.length === 0 ? (
         <p className="empty">
-          {query ? "No doctor matches your search." : "No doctors are currently available."}
+          {query || specialty ? "No doctor matches your search." : "No doctors are currently available."}
         </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
