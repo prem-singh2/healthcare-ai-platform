@@ -9,6 +9,14 @@ Book, manage and track doctor appointments. Use synthetic data only.
 
 Needs Node 22 or newer and Docker.
 
+If Docker runs inside WSL (Ubuntu), run the `docker` commands in the Ubuntu
+terminal and the `npm` commands in your normal terminal:
+
+```sh
+cd "/mnt/d/Web Development/healthcare-ai-platform"
+docker compose up -d
+```
+
 1. `npm install`
 2. Copy `.env.example` to `.env` and fill it in. `DATABASE_URL` looks like
    `postgresql://USER:PASSWORD@localhost:5432/DB`.
@@ -34,6 +42,31 @@ npm run make-admin -w @healthcare/api -- you@example.com
 
 Sign in again, add a doctor under Manage doctors, then sign in as the doctor
 and set working hours. Patients can now book.
+
+## Demo data
+
+With the database running:
+
+```sh
+npm run seed:demo -w @healthcare/api
+```
+
+The home and login pages then offer one-click sign in. Password for all:
+`Demo@1234567`.
+
+| Role    | Email             |
+| ------- | ----------------- |
+| Patient | patient@demo.test |
+| Doctor  | doctor@demo.test  |
+| Admin   | admin@demo.test   |
+
+The seed also adds more doctors, patients and appointments. Running it again
+resets the demo data (for example, re-activates a deactivated demo doctor) and
+leaves other accounts alone.
+
+**Before deploying anywhere public:** these credentials are public, and the demo
+admin can see every account's appointments and email. Do not run the seed there,
+and set `NEXT_PUBLIC_DEMO_MODE=false`.
 
 ## Checks
 

@@ -1,20 +1,28 @@
-# CURRENT PROJECT CHECKPOINT — January 3, 2027
+# CURRENT PROJECT CHECKPOINT — January 8, 2027
 
 > This checkpoint supersedes all older progress and next-step notes below.
 
 ## Implemented
 
-The core appointment platform: authentication and roles, doctor management,
-weekly and date-specific availability, booking with overlap protection, the full
-appointment lifecycle, history for every role, admin statistics, in-app
-notifications, login rate limiting, CI and an end-to-end test. See README.md.
+- Core appointment platform: authentication and roles, doctor management, weekly
+  and date-specific availability, booking with overlap protection, appointment
+  lifecycle, history, admin statistics, in-app notifications, login rate
+  limiting, CI and an end-to-end test.
+- Redesigned web UI: shared theme, role-based navigation, phone layouts,
+  doctor search and specialty filters, status tabs for doctors.
+- Demo data seed and one-click demo sign in (patient, doctor, admin). See README.md.
+
+## Local environment
+
+- PostgreSQL runs in Docker inside WSL Ubuntu (container `healthcare-postgres`).
+  Run `docker` commands there. Node runs on Windows and connects through localhost:5432.
+- Web: http://localhost:3000. API: http://localhost:4000.
 
 ## Verification
 
-- 9 unit tests and the end-to-end flow on a real PostgreSQL 17 database pass.
-- API typecheck, web typecheck, lint and build pass; `npm audit` reports no vulnerabilities.
-- The full stack was checked over HTTP. The screens were not reviewed in a browser.
-- The CI workflow has not been checked on GitHub yet.
+- Unit tests, API and web typecheck, lint and build pass.
+- Demo seed run twice on the local database; all three demo logins work.
+- Main screens checked by screenshot at desktop size.
 
 ## Not built yet (from the original roadmap)
 
@@ -25,7 +33,7 @@ notifications, login rate limiting, CI and an end-to-end test. See README.md.
 
 ## Exact next step
 
-Try the screens in a browser, then start the AI document assistant.
+Start the AI document assistant.
 
 ---
 
