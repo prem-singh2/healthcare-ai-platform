@@ -2,6 +2,43 @@
 
 Book, manage and track doctor appointments. Use synthetic data only.
 
+![How a booking travels through CareBook](docs/project-flow.svg)
+
+## Project guide
+
+New here? Open **[docs/project-guide.html](docs/project-guide.html)** in your
+browser (download or clone first). It is one file with animated diagrams of the
+architecture, user flows, database, folders and API.
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    actor P as Patient
+    participant W as Next.js
+    participant A as Fastify API
+    participant D as PostgreSQL
+    P->>W: Confirm appointment
+    W->>A: Forward with token from cookie
+    A->>A: Check role, time and free slot
+    A->>D: Lock doctor, insert booking and notification
+    D-->>A: Saved, or overlap rejected
+    A-->>W: 201 booked, or 409 slot taken
+    W-->>P: Show the result
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING: patient books
+    PENDING --> CONFIRMED: doctor confirms
+    PENDING --> REJECTED: doctor rejects
+    PENDING --> CANCELLED: patient cancels
+    CONFIRMED --> COMPLETED: doctor completes
+    CONFIRMED --> CANCELLED: patient or doctor cancels
+```
+
+## Parts
+
 - `apps/web`: Next.js. Its API routes keep the access token in an HttpOnly cookie.
 - `apps/api`: Fastify, Prisma and PostgreSQL.
 
