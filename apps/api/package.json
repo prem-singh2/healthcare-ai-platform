@@ -14,7 +14,8 @@
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "test:integration": "tsx --test src/integration/appointment-flow.test.ts",
-    "make-admin": "tsx src/scripts/make-admin.ts"
+    "make-admin": "tsx src/scripts/make-admin.ts",
+    "seed:demo": "tsx src/scripts/seed-demo.ts"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
