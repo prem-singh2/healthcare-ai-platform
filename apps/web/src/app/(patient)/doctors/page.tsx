@@ -9,6 +9,7 @@ export default function DoctorsPage() {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     async function loadDoctors() {
@@ -29,61 +30,68 @@ export default function DoctorsPage() {
   }, []);
 
   if (loading) {
-    return <main className="p-8">Loading doctors...</main>;
+    return <main className="page muted">Loading doctors...</main>;
   }
 
   if (error) {
     return (
-      <main className="p-8">
-        <p className="text-red-600">{error}</p>
+      <main className="page">
+        <p role="alert" className="alert-error">
+          {error}
+        </p>
       </main>
     );
   }
 
+  const query = search.trim().toLowerCase();
+  const matches = doctors.filter((doctor) =>
+    `${doctor.user.firstName} ${doctor.user.lastName} ${doctor.specialty}`
+      .toLowerCase()
+      .includes(query),
+  );
+
   return (
-    <main className="mx-auto max-w-6xl p-8">
-      <Link
-        href="/dashboard"
-        className="mb-4 inline-block text-sm text-blue-600 hover:underline"
-      >
-        ← Back to dashboard
-      </Link>
+    <main className="page">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="page-title">Find doctors</h1>
+          <p className="page-subtitle">Choose a specialist to see open times.</p>
+        </div>
+        <input
+          type="search"
+          aria-label="Search by name or specialty"
+          placeholder="Search name or specialty"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          className="input w-full sm:w-72"
+        />
+      </div>
 
-      <h1 className="mb-2 text-3xl font-bold">Find Doctors</h1>
-
-      <p className="mb-8 text-gray-600">
-        Browse our available doctors and find the right specialist.
-      </p>
-
-      {doctors.length === 0 ? (
-        <p className="text-gray-600">No doctors are currently available.</p>
+      {matches.length === 0 ? (
+        <p className="empty">
+          {query ? "No doctor matches your search." : "No doctors are currently available."}
+        </p>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {doctors.map((doctor) => (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {matches.map((doctor) => (
             <Link
               key={doctor.id}
               href={`/doctors/${doctor.id}`}
-              className="block"
+              className="card card-link flex items-center gap-4"
             >
-              <article
-                key={doctor.id}
-                className="rounded-xl border border-gray-200 p-6 shadow-sm"
-              >
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-700">
-                  {doctor.user.firstName.charAt(0)}
-                  {doctor.user.lastName.charAt(0)}
-                </div>
-
-                <h2 className="text-lg font-semibold">
+              <span className="avatar">
+                {doctor.user.firstName.charAt(0)}
+                {doctor.user.lastName.charAt(0)}
+              </span>
+              <span>
+                <span className="block font-semibold">
                   Dr. {doctor.user.firstName} {doctor.user.lastName}
-                </h2>
-
-                <p className="mt-1 text-sm text-gray-600">{doctor.specialty}</p>
-
-                <p className="mt-3 text-xs text-gray-500">
-                  Timezone: {doctor.timezone}
-                </p>
-              </article>
+                </span>
+                <span className="block text-sm text-teal-700">
+                  {doctor.specialty}
+                </span>
+                <span className="muted block">{doctor.timezone}</span>
+              </span>
             </Link>
           ))}
         </div>

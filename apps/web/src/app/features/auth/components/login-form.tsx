@@ -28,7 +28,7 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <label htmlFor="email" className="block mb-2">
+        <label htmlFor="email" className="label">
           Email address
         </label>
         <input
@@ -38,12 +38,12 @@ export function LoginForm() {
           onChange={(event) => setEmail(event.target.value)}
           required
           autoComplete="email"
-          className="w-full rounded-lg border p-3"
+          className="input w-full py-3"
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="block mb-2">
+        <label htmlFor="password" className="label">
           Password
         </label>
         <input
@@ -53,12 +53,12 @@ export function LoginForm() {
           onChange={(event) => setPassword(event.target.value)}
           required
           autoComplete="current-password"
-          className="w-full rounded-lg border p-3"
+          className="input w-full py-3"
         />
       </div>
 
       {error && (
-        <p role="alert" className="text-red-600 text-sm">
+        <p role="alert" className="alert-error">
           {error}
         </p>
       )}
@@ -66,7 +66,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-blue-600 p-3 text-white disabled:opacity-50"
+        className="btn-primary w-full py-3"
       >
         {loading ? "Signing in..." : "Sign in"}
       </button>

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Pagination } from "@/components/pagination";
+import { StatusBadge } from "@/components/status-badge";
 import { useCallback, useEffect, useState } from "react";
 
 import {
@@ -20,23 +22,6 @@ function formatAppointmentDate(date: string, timezone: string) {
     timeStyle: "short",
     timeZone: timezone,
   }).format(new Date(date));
-}
-
-function getStatusClasses(status: PatientAppointment["status"]) {
-  switch (status) {
-    case "CONFIRMED":
-      return "bg-green-100 text-green-700";
-    case "PENDING":
-      return "bg-yellow-100 text-yellow-700";
-    case "CANCELLED":
-      return "bg-gray-100 text-gray-700";
-    case "COMPLETED":
-      return "bg-blue-100 text-blue-700";
-    case "REJECTED":
-      return "bg-red-100 text-red-700";
-    default:
-      return "bg-gray-100 text-gray-700";
-  }
 }
 
 export default function PatientAppointmentsPage() {
@@ -119,30 +104,15 @@ export default function PatientAppointmentsPage() {
   }, [page, loadAppointments]);
 
   return (
-    <main className="mx-auto max-w-5xl p-6 sm:p-8">
-      <div className="mb-8">
-        <Link
-          href="/dashboard"
-          className="mb-4 inline-block text-sm text-blue-600 hover:underline"
-        >
-          ← Back to dashboard
-        </Link>
-        <h1 className="text-2xl font-bold">My Appointments</h1>
-        <p className="mt-2 text-sm text-gray-600">
-          View and manage your appointment history.
-        </p>
-      </div>
-
-      <div className="mb-6">
-        <label
-          htmlFor="appointment-status"
-          className="mb-2 block text-sm font-medium"
-        >
-          Filter appointments
-        </label>
+    <main className="page-narrow">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="page-title">My appointments</h1>
+          <p className="page-subtitle">View and manage your visits.</p>
+        </div>
 
         <select
-          id="appointment-status"
+          aria-label="Filter appointments"
           value={statusFilter}
           onChange={(event) => {
             setStatusFilter(
@@ -150,7 +120,7 @@ export default function PatientAppointmentsPage() {
             );
             setPage(1);
           }}
-          className="w-full max-w-xs rounded-lg border border-gray-300 px-4 py-2"
+          className="input"
         >
           <option value="ALL">All appointments</option>
           <option value="PENDING">Pending</option>
@@ -162,27 +132,26 @@ export default function PatientAppointmentsPage() {
       </div>
 
       {cancellationError && (
-        <p role="alert" className="mb-4 text-sm text-red-700">
+        <p role="alert" className="alert-error mb-4">
           {cancellationError}
         </p>
       )}
 
       {cancellationSuccess && (
-        <p role="status" className="mb-4 text-sm text-green-700">
+        <p role="status" className="alert-success mb-4">
           {cancellationSuccess}
         </p>
       )}
 
-      {loading && <p className="text-gray-600">Loading appointments...</p>}
+      {loading && <p className="muted">Loading appointments...</p>}
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-          <p className="text-sm text-red-700">{error}</p>
-
+        <div className="alert-error">
+          {error}
           <button
             type="button"
             onClick={() => void loadAppointments(page)}
-            className="mt-3 text-sm font-medium text-blue-600 hover:underline"
+            className="ml-3 font-semibold underline"
           >
             Try again
           </button>
@@ -190,107 +159,65 @@ export default function PatientAppointmentsPage() {
       )}
 
       {!loading && !error && appointments.length === 0 && (
-        <div className="rounded-xl border border-gray-200 p-8 text-center">
-          <h2 className="font-semibold">No appointments yet</h2>
-          <p className="mt-2 text-sm text-gray-600">
-            Your appointments will appear here after booking.
-          </p>
+        <div className="empty">
+          <p>No appointments here yet.</p>
+          <Link href="/doctors" className="btn-primary mt-4">
+            Find a doctor
+          </Link>
         </div>
       )}
 
       {!loading && !error && appointments.length > 0 && (
         <>
-          <div className="space-y-4">
-            {appointments.map((appointment) => {
-              return (
-                <article
-                  key={appointment.id}
-                  className="rounded-xl border border-gray-200 p-5 shadow-sm"
-                >
-                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-                    <div>
-                      <h2 className="font-semibold">
-                        Dr. {appointment.doctor.user.firstName}{" "}
-                        {appointment.doctor.user.lastName}
-                      </h2>
+          <div className="space-y-3">
+            {appointments.map((appointment) => (
+              <article
+                key={appointment.id}
+                className="card flex flex-wrap items-center gap-4"
+              >
+                <span className="avatar">
+                  {appointment.doctor.user.firstName.charAt(0)}
+                  {appointment.doctor.user.lastName.charAt(0)}
+                </span>
 
-                      <p className="mt-1 text-sm text-gray-600">
-                        {appointment.doctor.specialty}
-                      </p>
-                    </div>
-
-                    <span
-                      className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${getStatusClasses(appointment.status)}`}
-                    >
-                      {appointment.status}
-                    </span>
-                  </div>
-
-                  <div className="mt-5 border-t pt-4">
-                    <p className="text-sm text-gray-600">
-                      Appointment date and time
-                    </p>
-
-                    <p className="mt-1 font-medium">
-                      {formatAppointmentDate(
-                        appointment.startAt,
-                        appointment.doctor.timezone,
-                      )}
-                    </p>
-
-                    <p className="mt-1 text-xs text-gray-500">
-                      Timezone: {appointment.doctor.timezone}
-                    </p>
-
-                    <p className="mt-1 text-xs text-gray-500">
-                      Appointment ID: {appointment.id}
-                    </p>
-
-                    {(appointment.status === "PENDING" ||
-                      appointment.status === "CONFIRMED") && (
-                      <button
-                        type="button"
-                        onClick={() => handleCancelAppointment(appointment.id)}
-                        disabled={cancellingId === appointment.id}
-                        className="mt-4 rounded-lg border border-red-300 px-4 py-2 text-sm text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {cancellingId === appointment.id
-                          ? "Cancelling..."
-                          : "Cancel appointment"}
-                      </button>
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-semibold">
+                    Dr. {appointment.doctor.user.firstName}{" "}
+                    {appointment.doctor.user.lastName}
+                  </h2>
+                  <p className="muted">{appointment.doctor.specialty}</p>
+                  <p className="mt-1 text-sm font-medium">
+                    {formatAppointmentDate(
+                      appointment.startAt,
+                      appointment.doctor.timezone,
                     )}
-                  </div>
-                </article>
-              );
-            })}
+                  </p>
+                  <p className="muted">{appointment.doctor.timezone}</p>
+                </div>
+
+                <div className="flex flex-col items-end gap-3">
+                  <StatusBadge status={appointment.status} />
+
+                  {(appointment.status === "PENDING" ||
+                    appointment.status === "CONFIRMED") && (
+                    <button
+                      type="button"
+                      onClick={() => handleCancelAppointment(appointment.id)}
+                      disabled={cancellingId === appointment.id}
+                      className="btn-danger"
+                    >
+                      {cancellingId === appointment.id
+                        ? "Cancelling..."
+                        : "Cancel"}
+                    </button>
+                  )}
+                </div>
+              </article>
+            ))}
           </div>
 
           {pagination && (
-            <div className="mt-8 flex items-center justify-between">
-              <p className="text-sm text-gray-600">
-                Page {pagination.page} of {pagination.totalPages}
-              </p>
-
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  disabled={!pagination.hasPreviousPage || loading}
-                  onClick={() => setPage((current) => current - 1)}
-                  className="rounded-lg border px-4 py-2 text-sm disabled:opacity-40"
-                >
-                  Previous
-                </button>
-
-                <button
-                  type="button"
-                  disabled={!pagination.hasNextPage || loading}
-                  onClick={() => setPage((current) => current + 1)}
-                  className="rounded-lg border px-4 py-2 text-sm disabled:opacity-40"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
+            <Pagination pagination={pagination} onChange={setPage} />
           )}
         </>
       )}

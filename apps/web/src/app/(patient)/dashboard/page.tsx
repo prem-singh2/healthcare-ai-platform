@@ -6,12 +6,40 @@ import {
   getPatientProfile,
   type PatientProfile,
 } from "@/features/patient/patient.api";
-import { LogoutButton } from "@/features/auth/components/logout-button";
+import { StatusBadge } from "@/components/status-badge";
+import { getPatientAppointmentHistory } from "@/features/appointments/appointment.api";
+import type { PatientAppointment } from "@/features/appointments/appointment.types";
 
 export default function PatientDashboardPage() {
   const [profile, setProfile] = useState<PatientProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [upcoming, setUpcoming] = useState<PatientAppointment[] | null>(null);
+
+  useEffect(() => {
+    async function loadUpcoming() {
+      try {
+        const result = await getPatientAppointmentHistory({ limit: 100 });
+        const now = Date.now();
+
+        setUpcoming(
+          result.data.appointments
+            .filter(
+              (item) =>
+                (item.status === "PENDING" || item.status === "CONFIRMED") &&
+                new Date(item.startAt).getTime() > now,
+            )
+            .sort((a, b) => a.startAt.localeCompare(b.startAt))
+            .slice(0, 3),
+        );
+      } catch {
+        // The rest of the dashboard still works without this list.
+        setUpcoming(null);
+      }
+    }
+
+    void loadUpcoming();
+  }, []);
 
   useEffect(() => {
     async function loadProfile() {
@@ -33,13 +61,13 @@ export default function PatientDashboardPage() {
   }, []);
 
   if (loading) {
-    return <main className="p-8">Loading your dashboard...</main>;
+    return <main className="page muted">Loading your dashboard...</main>;
   }
 
   if (error) {
     return (
-      <main className="p-8">
-        <p role="alert" className="text-red-600">
+      <main className="page">
+        <p role="alert" className="alert-error">
           {error}
         </p>
       </main>
@@ -47,53 +75,55 @@ export default function PatientDashboardPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-8">
-      <header className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Patient Dashboard</h1>
-          <p className="mt-2 text-gray-600">
-            Welcome, {profile?.user.firstName} {profile?.user.lastName}
-          </p>
-        </div>
-
-        <Link
-            href="/notifications"
-            className="ml-auto text-sm text-blue-600 hover:underline"
-          >
-            Notifications
-          </Link>
-
-          <LogoutButton />
-      </header>
-
-      <section className="grid gap-6 md:grid-cols-3">
+    <main className="page">
+      <section className="rounded-2xl bg-teal-800 p-6 text-white sm:p-8">
+        <h1 className="page-title">
+          Welcome, {profile?.user.firstName} {profile?.user.lastName}
+        </h1>
+        <p className="mt-2 text-teal-100">
+          Book a visit or check on the ones you already have.
+        </p>
         <Link
           href="/doctors"
-          className="rounded-xl bg-white p-6 shadow-sm hover:shadow-md"
+          className="btn mt-5 bg-white text-teal-900 hover:bg-teal-50"
         >
-          <h2 className="text-lg font-semibold">Find Doctors</h2>
-          <p className="mt-2 text-gray-600">
-            Search for doctors and view their profiles.
-          </p>
+          Book an appointment
         </Link>
-
-        <Link
-          href="/appointments"
-          className="rounded-xl bg-white p-6 shadow-sm hover:shadow-md"
-        >
-          <h2 className="text-lg font-semibold">My Appointments</h2>
-          <p className="mt-2 text-gray-600">
-            View and manage your appointments.
-          </p>
-        </Link>
-
-        <div className="rounded-xl bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold">My Profile</h2>
-          <p className="mt-2 text-gray-600">
-            View your patient account information.
-          </p>
-        </div>
       </section>
+
+      {upcoming && (
+        <section className="mt-8">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="section-title">Upcoming appointments</h2>
+            <Link href="/appointments" className="text-sm font-medium text-teal-700">
+              View all
+            </Link>
+          </div>
+
+          {upcoming.length === 0 ? (
+            <p className="empty">You have no upcoming appointments.</p>
+          ) : (
+            <ul className="grid gap-4 md:grid-cols-3">
+              {upcoming.map((item) => (
+                <li key={item.id} className="card">
+                  <StatusBadge status={item.status} />
+                  <p className="mt-3 font-semibold">
+                    Dr. {item.doctor.user.firstName} {item.doctor.user.lastName}
+                  </p>
+                  <p className="muted">{item.doctor.specialty}</p>
+                  <p className="mt-2 text-sm">
+                    {new Intl.DateTimeFormat("en-IN", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                      timeZone: item.doctor.timezone,
+                    }).format(new Date(item.startAt))}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </main>
   );
 }

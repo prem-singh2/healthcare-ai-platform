@@ -38,6 +38,26 @@ function formatSlotTime(isoDate: string, timezone: string) {
 // The browser's date never needs to push updates to React.
 const subscribeToNothing = () => () => {};
 
+// The seven calendar days starting at `start` (YYYY-MM-DD).
+function nextDays(start: string) {
+  if (!start) return [];
+
+  return Array.from({ length: 7 }, (_, offset) => {
+    const date = new Date(`${start}T00:00:00.000Z`);
+    date.setUTCDate(date.getUTCDate() + offset);
+
+    return {
+      value: date.toISOString().slice(0, 10),
+      label: new Intl.DateTimeFormat("en-IN", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+      }).format(date),
+    };
+  });
+}
+
 export default function DoctorProfilePage() {
   const params = useParams<{ doctorId: string }>();
   const doctorId = params.doctorId;
@@ -77,13 +97,13 @@ export default function DoctorProfilePage() {
       setBookingError(null);
       setBookingSuccess(null);
 
-      const result = await createAppointment({
+      await createAppointment({
         doctorId,
         startAt: selectedSlot.startAt,
       });
 
       setBookingSuccess(
-        `Appointment booked successfully. Booking ID: ${result.data.id}`,
+        "Appointment requested. You will be notified when the doctor confirms it.",
       );
 
       setSelectedSlot(null);
@@ -176,18 +196,14 @@ export default function DoctorProfilePage() {
   }, [doctorId, selectedDate]);
 
   if (loading) {
-    return <main className="p-8">Loading doctor profile...</main>;
+    return <main className="page muted">Loading doctor profile...</main>;
   }
 
   if (error || !doctor) {
     return (
-      <main className="mx-auto max-w-4xl p-8">
-        <p className="text-red-600">{error ?? "Doctor not found"}</p>
-
-        <Link
-          href="/doctors"
-          className="mt-4 inline-block text-blue-600 hover:underline"
-        >
+      <main className="page">
+        <p className="alert-error">{error ?? "Doctor not found"}</p>
+        <Link href="/doctors" className="btn-secondary mt-4">
           Back to doctors
         </Link>
       </main>
@@ -195,86 +211,78 @@ export default function DoctorProfilePage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl p-8">
-      <Link
-        href="/doctors"
-        className="mb-8 inline-block text-sm text-blue-600 hover:underline"
-      >
+    <main className="page">
+      <Link href="/doctors" className="text-sm font-medium text-teal-700">
         ← Back to doctors
       </Link>
 
-      <section className="rounded-xl border border-gray-200 p-8 shadow-sm">
-        <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-xl font-semibold text-blue-700">
-          {doctor.user.firstName.charAt(0)}
-          {doctor.user.lastName.charAt(0)}
-        </div>
+      <div className="mt-4 grid grid-cols-1 items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <section className="card text-center">
+          <span className="avatar mx-auto h-20 w-20 text-2xl">
+            {doctor.user.firstName.charAt(0)}
+            {doctor.user.lastName.charAt(0)}
+          </span>
+          <h1 className="mt-4 text-xl font-semibold">
+            Dr. {doctor.user.firstName} {doctor.user.lastName}
+          </h1>
+          <p className="text-teal-700">{doctor.specialty}</p>
+          <p className="muted mt-3">Timezone: {doctor.timezone}</p>
+        </section>
 
-        <h1 className="text-2xl font-bold">
-          Dr. {doctor.user.firstName} {doctor.user.lastName}
-        </h1>
+        <section className="card">
+          <h2 className="section-title">Book an appointment</h2>
 
-        <p className="mt-2 text-gray-600">{doctor.specialty}</p>
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+            {nextDays(today).map((day) => (
+              <button
+                key={day.value}
+                type="button"
+                onClick={() => setSelectedDate(day.value)}
+                aria-pressed={selectedDate === day.value}
+                className={`btn whitespace-nowrap ${selectedDate === day.value ? "bg-teal-700 text-white" : "border-slate-300 bg-white hover:border-teal-600"}`}
+              >
+                {day.label}
+              </button>
+            ))}
+          </div>
 
-        <div className="mt-6 border-t pt-6">
-          <h2 className="font-semibold">Doctor information</h2>
-
-          <p className="mt-3 text-sm text-gray-600">
-            Timezone: {doctor.timezone}
-          </p>
-        </div>
-
-        <div className="mt-8 border-t pt-6">
-          <h2 className="text-lg font-semibold">Book an appointment</h2>
-
-          <label
-            htmlFor="appointment-date"
-            className="mt-4 block text-sm font-medium"
-          >
-            Select appointment date
+          <label htmlFor="appointment-date" className="label mt-4">
+            Or pick another date
           </label>
-
           <input
             id="appointment-date"
             type="date"
             min={today}
             value={selectedDate}
             onChange={(event) => setSelectedDate(event.target.value)}
-            className="mt-2 rounded-lg border border-gray-300 px-4 py-2"
+            className="input"
           />
 
           {availabilityLoading && (
-            <p className="mt-4 text-sm text-gray-600">
-              Loading available slots...
-            </p>
+            <p className="muted mt-4">Loading available slots...</p>
           )}
 
           {availabilityError && (
-            <p className="mt-4 text-sm text-red-600">{availabilityError}</p>
+            <p className="alert-error mt-4">{availabilityError}</p>
           )}
 
           {availability && !availabilityLoading && (
             <div className="mt-6">
-              <p className="mb-3 text-sm text-gray-600">
-                Available times ({availability.timezone})
-              </p>
+              <p className="label">Available times ({availability.timezone})</p>
 
               {availability.slots.length === 0 ? (
-                <p className="text-sm text-gray-600">
-                  No available slots for this date.
+                <p className="empty">
+                  No open times on this date. Try another day.
                 </p>
               ) : (
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
                   {availability.slots.map((slot) => (
                     <button
                       key={slot.startAt}
                       type="button"
                       onClick={() => setSelectedSlot(slot)}
                       aria-pressed={selectedSlot?.startAt === slot.startAt}
-                      className={`rounded-lg border px-4 py-3 text-sm ${
-                        selectedSlot?.startAt === slot.startAt
-                          ? "border-blue-600 bg-blue-50 text-blue-700"
-                          : "border-gray-300 hover:border-blue-500"
-                      }`}
+                      className={`btn ${selectedSlot?.startAt === slot.startAt ? "bg-teal-700 text-white" : "border-slate-300 bg-white hover:border-teal-600"}`}
                     >
                       {formatSlotTime(slot.startAt, availability.timezone)}
                     </button>
@@ -285,17 +293,16 @@ export default function DoctorProfilePage() {
           )}
 
           {selectedSlot && availability && (
-            <div className="mt-5">
-              <p className="text-sm text-green-700">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-teal-50 p-4">
+              <p className="text-sm font-medium text-teal-900">
                 Selected time:{" "}
                 {formatSlotTime(selectedSlot.startAt, availability.timezone)}
               </p>
-
               <button
                 type="button"
                 onClick={handleBooking}
                 disabled={bookingLoading}
-                className="mt-4 rounded-lg bg-blue-600 px-5 py-3 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-primary"
               >
                 {bookingLoading ? "Booking..." : "Confirm appointment"}
               </button>
@@ -303,18 +310,18 @@ export default function DoctorProfilePage() {
           )}
 
           {bookingError && (
-            <p className="mt-4 text-sm text-red-600" role="alert">
+            <p className="alert-error mt-4" role="alert">
               {bookingError}
             </p>
           )}
 
           {bookingSuccess && (
-            <p className="mt-4 text-sm text-green-700" role="status">
+            <p className="alert-success mt-4" role="status">
               {bookingSuccess}
             </p>
           )}
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }

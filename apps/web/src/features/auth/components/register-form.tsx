@@ -41,6 +41,7 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <input
+        aria-label="First name"
         name="firstName"
         placeholder="First name"
         value={form.firstName}
@@ -48,10 +49,11 @@ export function RegisterForm() {
         required
         maxLength={100}
         autoComplete="given-name"
-        className="w-full rounded-lg border p-3"
+        className="input w-full py-3"
       />
 
       <input
+        aria-label="Last name"
         name="lastName"
         placeholder="Last name"
         value={form.lastName}
@@ -59,10 +61,11 @@ export function RegisterForm() {
         required
         maxLength={100}
         autoComplete="family-name"
-        className="w-full rounded-lg border p-3"
+        className="input w-full py-3"
       />
 
       <input
+        aria-label="Email address"
         name="email"
         type="email"
         placeholder="Email address"
@@ -70,30 +73,31 @@ export function RegisterForm() {
         onChange={handleChange}
         required
         autoComplete="email"
-        className="w-full rounded-lg border p-3"
+        className="input w-full py-3"
       />
 
       <input
+        aria-label="Password (8+ characters)"
         name="password"
         type="password"
-        placeholder="Password"
+        placeholder="Password (8+ characters)"
         value={form.password}
         onChange={handleChange}
         required
         minLength={8}
         maxLength={128}
         autoComplete="new-password"
-        className="w-full rounded-lg border p-3"
+        className="input w-full py-3"
       />
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="alert-error">
           {error}
         </p>
       )}
 
       {success && (
-        <p role="status" className="text-sm text-green-700">
+        <p role="status" className="alert-success">
           Registration successful. You can now sign in.
         </p>
       )}
@@ -101,7 +105,7 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-blue-600 p-3 text-white disabled:opacity-50"
+        className="btn-primary w-full py-3"
       >
         {loading ? "Creating account..." : "Create account"}
       </button>
