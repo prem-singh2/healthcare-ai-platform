@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/icons";
 import { register } from "@/features/auth/auth.api";
 
 export function RegisterForm() {
@@ -108,6 +109,7 @@ export function RegisterForm() {
         className="btn-primary w-full py-3"
       >
         {loading ? "Creating account..." : "Create account"}
+        <Icon name="arrow" />
       </button>
     </form>
   );

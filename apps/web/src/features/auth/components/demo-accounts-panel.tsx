@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon, type IconName } from "@/components/icons";
 import { login } from "@/features/auth/auth.api";
 import { getDashboardRoute } from "@/features/auth/auth.utils";
 import {
@@ -8,6 +9,12 @@ import {
   DEMO_MODE,
   DEMO_PASSWORD,
 } from "@/features/auth/demo-accounts";
+
+const looks: Record<string, { icon: IconName; color: string }> = {
+  Patient: { icon: "user", color: "from-teal-400 to-cyan-600" },
+  Doctor: { icon: "stethoscope", color: "from-indigo-400 to-violet-600" },
+  Admin: { icon: "shield", color: "from-rose-400 to-pink-600" },
+};
 
 export function DemoAccountsPanel() {
   const [loading, setLoading] = useState<string | null>(null);
@@ -46,9 +53,14 @@ export function DemoAccountsPanel() {
         </p>
       )}
 
-      <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+      <ul className="stagger mt-4 grid gap-4 sm:grid-cols-3">
         {DEMO_ACCOUNTS.map((account) => (
-          <li key={account.email} className="card flex flex-col">
+          <li key={account.email} className="card card-link flex flex-col">
+            <span
+              className={`mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md ${looks[account.role]?.color}`}
+            >
+              <Icon name={looks[account.role]?.icon ?? "user"} className="h-6 w-6" />
+            </span>
             <h3 className="font-semibold">{account.role}</h3>
             <p className="muted mt-1">{account.text}</p>
             <p className="mt-3 mb-4 font-mono text-sm break-all">
@@ -58,11 +70,12 @@ export function DemoAccountsPanel() {
               type="button"
               disabled={loading !== null}
               onClick={() => void signIn(account.email)}
-              className="btn-secondary mt-auto"
+              className="btn-primary mt-auto"
             >
               {loading === account.email
                 ? "Signing in..."
                 : `Sign in as ${account.role.toLowerCase()}`}
+              <Icon name="arrow" />
             </button>
           </li>
         ))}
