@@ -7,7 +7,10 @@ import Link from "next/link";
 import { getDoctorById } from "@/features/doctors/doctor.api";
 import type { Doctor } from "@/features/doctors/doctor.types";
 
-import { getAvailableSlots } from "@/features/appointments/appointment.api";
+import {
+  getAvailableSlots,
+  createAppointment,
+} from "@/features/appointments/appointment.api";
 import type {
   AppointmentSlot,
   DoctorAvailability,
@@ -51,6 +54,57 @@ export default function DoctorProfilePage() {
   const [selectedSlot, setSelectedSlot] = useState<AppointmentSlot | null>(
     null,
   );
+
+  const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
+  const [bookingSuccess, setBookingSuccess] = useState<string | null>(null);
+
+  async function handleBooking() {
+    if (!selectedSlot) return;
+
+    try {
+      setBookingLoading(true);
+      setBookingError(null);
+      setBookingSuccess(null);
+
+      const result = await createAppointment({
+        doctorId,
+        startAt: selectedSlot.startAt,
+      });
+
+      setBookingSuccess(
+        `Appointment booked successfully. Booking ID: ${result.data.id}`,
+      );
+
+      setSelectedSlot(null);
+
+      // Refresh availability after successful booking.
+      try {
+        const refreshed = await getAvailableSlots(doctorId, selectedDate);
+        setAvailability(refreshed.data);
+      } catch {
+        setAvailabilityError(
+          "Appointment was booked, but availability could not be refreshed.",
+        );
+      }
+    } catch (err) {
+      setBookingError(
+        err instanceof Error ? err.message : "Unable to book appointment",
+      );
+
+      // Re-fetch availability because another patient may have
+      // booked the same slot.
+      try {
+        const refreshed = await getAvailableSlots(doctorId, selectedDate);
+        setAvailability(refreshed.data);
+        setSelectedSlot(null);
+      } catch {
+        setAvailabilityError("Unable to refresh available slots.");
+      }
+    } finally {
+      setBookingLoading(false);
+    }
+  }
 
   useEffect(() => {
     setSelectedDate(getLocalDateString());
@@ -225,9 +279,32 @@ export default function DoctorProfilePage() {
           )}
 
           {selectedSlot && availability && (
-            <p className="mt-5 text-sm text-green-700">
-              Selected time:{" "}
-              {formatSlotTime(selectedSlot.startAt, availability.timezone)}
+            <div className="mt-5">
+              <p className="text-sm text-green-700">
+                Selected time:{" "}
+                {formatSlotTime(selectedSlot.startAt, availability.timezone)}
+              </p>
+
+              <button
+                type="button"
+                onClick={handleBooking}
+                disabled={bookingLoading}
+                className="mt-4 rounded-lg bg-blue-600 px-5 py-3 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {bookingLoading ? "Booking..." : "Confirm appointment"}
+              </button>
+            </div>
+          )}
+
+          {bookingError && (
+            <p className="mt-4 text-sm text-red-600" role="alert">
+              {bookingError}
+            </p>
+          )}
+
+          {bookingSuccess && (
+            <p className="mt-4 text-sm text-green-700" role="status">
+              {bookingSuccess}
             </p>
           )}
         </div>

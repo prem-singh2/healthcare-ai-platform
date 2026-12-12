@@ -10,3 +10,18 @@ export type DoctorAvailability = {
   durationMinutes: number;
   slots: AppointmentSlot[];
 };
+
+export type CreateAppointmentInput = {
+  doctorId: string;
+  startAt: string;
+};
+
+export type CreatedAppointment = {
+  id: string;
+  patientId: string;
+  doctorId: string;
+  startAt: string;
+  endAt: string;
+  status: "PENDING" | "CONFIRMED";
+  createdAt: string;
+};
