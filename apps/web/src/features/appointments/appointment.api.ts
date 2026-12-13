@@ -4,6 +4,8 @@ import type {
   DoctorAvailability,
   CreateAppointmentInput,
   CreatedAppointment,
+  AppointmentHistoryParams,
+  PatientAppointmentHistory,
 } from "./appointment.types";
 
 export async function getAvailableSlots(
@@ -60,6 +62,49 @@ export async function createAppointment(
       result.success === false
         ? result.error.message
         : "Unable to create appointment",
+    );
+  }
+
+  return result;
+}
+
+export async function getPatientAppointmentHistory(
+  options: AppointmentHistoryParams = {},
+): Promise<ApiSuccessResponse<PatientAppointmentHistory>> {
+  const params = new URLSearchParams();
+
+  if (options.page !== undefined) {
+    params.set("page", String(options.page));
+  }
+
+  if (options.limit !== undefined) {
+    params.set("limit", String(options.limit));
+  }
+
+  if (options.status) {
+    params.set("status", options.status);
+  }
+
+  const query = params.toString();
+
+  const response = await fetch(
+    `/api/appointments/history${query ? `?${query}` : ""}`,
+    {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+    },
+  );
+
+  const result:
+    | ApiSuccessResponse<PatientAppointmentHistory>
+    | ApiErrorResponse = await response.json();
+
+  if (!response.ok || result.success === false) {
+    throw new Error(
+      result.success === false
+        ? result.error.message
+        : "Unable to retrieve appointment history",
     );
   }
 
