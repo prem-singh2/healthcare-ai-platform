@@ -165,6 +165,7 @@ export function createAppointmentRepository(prisma: PrismaClient) {
           doctor: {
             select: {
               specialty: true,
+              timezone: true,
               user: {
                 select: {
                   firstName: true,

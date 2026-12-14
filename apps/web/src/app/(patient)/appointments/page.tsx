@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { getPatientAppointmentHistory } from "@/features/appointments/appointment.api";
+import {
+  getPatientAppointmentHistory,
+  cancelAppointment,
+} from "@/features/appointments/appointment.api";
 
 import type {
   PatientAppointment,
@@ -43,6 +46,40 @@ export default function PatientAppointmentsPage() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [cancellationError, setCancellationError] = useState<string | null>(
+    null,
+  );
+  const [cancellationSuccess, setCancellationSuccess] = useState<string | null>(
+    null,
+  );
+
+  async function handleCancelAppointment(appointmentId: string) {
+    const confirmed = window.confirm(
+      "Are you sure you want to cancel this appointment?",
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setCancellingId(appointmentId);
+      setCancellationError(null);
+      setCancellationSuccess(null);
+
+      await cancelAppointment(appointmentId);
+
+      setCancellationSuccess("Appointment cancelled successfully.");
+
+      await loadAppointments(page);
+    } catch (err) {
+      setCancellationError(
+        err instanceof Error ? err.message : "Unable to cancel appointment",
+      );
+    } finally {
+      setCancellingId(null);
+    }
+  }
 
   const loadAppointments = useCallback(async (currentPage: number) => {
     try {
@@ -109,8 +146,6 @@ export default function PatientAppointmentsPage() {
         <>
           <div className="space-y-4">
             {appointments.map((appointment) => {
-              const timezone = "Asia/Kolkata";
-
               return (
                 <article
                   key={appointment.id}
@@ -141,12 +176,33 @@ export default function PatientAppointmentsPage() {
                     </p>
 
                     <p className="mt-1 font-medium">
-                      {formatAppointmentDate(appointment.startAt, timezone)}
+                      {formatAppointmentDate(
+                        appointment.startAt,
+                        appointment.doctor.timezone,
+                      )}
+                    </p>
+
+                    <p className="mt-1 text-xs text-gray-500">
+                      Timezone: {appointment.doctor.timezone}
                     </p>
 
                     <p className="mt-1 text-xs text-gray-500">
                       Appointment ID: {appointment.id}
                     </p>
+
+                    {(appointment.status === "PENDING" ||
+                      appointment.status === "CONFIRMED") && (
+                      <button
+                        type="button"
+                        onClick={() => handleCancelAppointment(appointment.id)}
+                        disabled={cancellingId === appointment.id}
+                        className="mt-4 rounded-lg border border-red-300 px-4 py-2 text-sm text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {cancellingId === appointment.id
+                          ? "Cancelling..."
+                          : "Cancel appointment"}
+                      </button>
+                    )}
                   </div>
                 </article>
               );

@@ -1,11 +1,11 @@
 import type { ApiSuccessResponse, ApiErrorResponse } from "@/lib/api/types";
 import type {
-  AppointmentSlot,
   DoctorAvailability,
   CreateAppointmentInput,
   CreatedAppointment,
   AppointmentHistoryParams,
   PatientAppointmentHistory,
+  CancelAppointmentResponse,
 } from "./appointment.types";
 
 export async function getAvailableSlots(
@@ -105,6 +105,36 @@ export async function getPatientAppointmentHistory(
       result.success === false
         ? result.error.message
         : "Unable to retrieve appointment history",
+    );
+  }
+
+  return result;
+}
+
+export async function cancelAppointment(
+  appointmentId: string,
+): Promise<ApiSuccessResponse<CancelAppointmentResponse>> {
+  const response = await fetch(
+    `/api/appointments/${encodeURIComponent(appointmentId)}/cancel`,
+    {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    },
+  );
+
+  const result:
+    | ApiSuccessResponse<CancelAppointmentResponse>
+    | ApiErrorResponse = await response.json();
+
+  if (!response.ok || result.success === false) {
+    throw new Error(
+      result.success === false
+        ? result.error.message
+        : "Unable to cancel appointment",
     );
   }
 

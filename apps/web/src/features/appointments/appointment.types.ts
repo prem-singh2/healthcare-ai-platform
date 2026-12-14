@@ -43,6 +43,7 @@ export type PatientAppointment = {
   createdAt: string;
   doctor: {
     specialty: string;
+    timezone: string;
     user: {
       firstName: string;
       lastName: string;
@@ -68,4 +69,9 @@ export type AppointmentHistoryParams = {
   page?: number;
   limit?: number;
   status?: AppointmentStatus;
+};
+
+export type CancelAppointmentResponse = {
+  appointmentId: string;
+  status: "CANCELLED";
 };
