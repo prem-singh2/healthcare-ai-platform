@@ -370,7 +370,6 @@ export function createAppointmentService(prisma: PrismaClient) {
       userId: string,
       input: GetAppointmentHistoryInput,
     ) {
-      // 1. Resolve doctor profile from authenticated user.
       const doctor = await repository.findDoctorByUserId(userId);
 
       if (!doctor) {
@@ -378,30 +377,32 @@ export function createAppointmentService(prisma: PrismaClient) {
       }
 
       const { page, limit, status } = input;
-
-      // 2. Calculate pagination offset.
       const skip = (page - 1) * limit;
 
-      // 3. Fetch doctor's appointments.
-      const appointments = await repository.findDoctorAppointments(doctor.id, {
-        skip,
-        take: limit,
-        ...(status && { status }),
-      });
+      const [appointments, total] = await Promise.all([
+        repository.findDoctorAppointments(doctor.id, {
+          skip,
+          take: limit,
+          ...(status && { status }),
+        }),
+        repository.countDoctorAppointments(doctor.id, status),
+      ]);
 
-      // 4. Return paginated response.
+      const totalPages = Math.ceil(total / limit);
+
       return {
         appointments,
         pagination: {
           page,
           limit,
-          total: appointments.length,
-          totalPages: Math.ceil(appointments.length / limit),
-          hasNextPage: appointments.length === limit,
-          hasPreviousPage: page > 1,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPreviousPage: page > 1 && total > 0,
         },
       };
     },
+
     async getAllAppointments(input: GetAppointmentHistoryInput) {
       const { page, limit, status } = input;
 

@@ -33,6 +33,12 @@ export type AppointmentStatus =
   | "COMPLETED"
   | "REJECTED";
 
+export type AppointmentHistoryFilterStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "CANCELLED"
+  | "COMPLETED";
+
 export type PatientAppointment = {
   id: string;
   doctorId: string;
@@ -68,10 +74,31 @@ export type PatientAppointmentHistory = {
 export type AppointmentHistoryParams = {
   page?: number;
   limit?: number;
-  status?: AppointmentStatus;
+  status?: AppointmentHistoryFilterStatus;
 };
 
 export type CancelAppointmentResponse = {
   appointmentId: string;
   status: "CANCELLED";
+};
+
+export type DoctorAppointment = {
+  id: string;
+  doctorId: string;
+  patientId: string;
+  startAt: string;
+  endAt: string;
+  status: AppointmentStatus;
+  createdAt: string;
+  patient: {
+    user: {
+      firstName: string;
+      lastName: string;
+    };
+  };
+};
+
+export type DoctorAppointmentHistory = {
+  appointments: DoctorAppointment[];
+  pagination: AppointmentPagination;
 };

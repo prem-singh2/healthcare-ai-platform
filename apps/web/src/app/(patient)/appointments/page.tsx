@@ -10,6 +10,7 @@ import {
 import type {
   PatientAppointment,
   AppointmentPagination,
+  AppointmentHistoryFilterStatus,
 } from "@/features/appointments/appointment.types";
 
 function formatAppointmentDate(date: string, timezone: string) {
@@ -42,6 +43,10 @@ export default function PatientAppointmentsPage() {
   const [pagination, setPagination] = useState<AppointmentPagination | null>(
     null,
   );
+
+  const [statusFilter, setStatusFilter] = useState<
+    AppointmentHistoryFilterStatus | "ALL"
+  >("ALL");
 
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -81,28 +86,32 @@ export default function PatientAppointmentsPage() {
     }
   }
 
-  const loadAppointments = useCallback(async (currentPage: number) => {
-    try {
-      setLoading(true);
-      setError(null);
+  const loadAppointments = useCallback(
+    async (currentPage: number) => {
+      try {
+        setLoading(true);
+        setError(null);
 
-      const result = await getPatientAppointmentHistory({
-        page: currentPage,
-        limit: 10,
-      });
+        const result = await getPatientAppointmentHistory({
+          page: currentPage,
+          limit: 10,
+          ...(statusFilter !== "ALL" && { status: statusFilter }),
+        });
 
-      setAppointments(result.data.appointments);
-      setPagination(result.data.pagination);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load appointment history",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+        setAppointments(result.data.appointments);
+        setPagination(result.data.pagination);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load appointment history",
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [statusFilter],
+  );
 
   useEffect(() => {
     void loadAppointments(page);
@@ -115,6 +124,33 @@ export default function PatientAppointmentsPage() {
         <p className="mt-2 text-sm text-gray-600">
           View and manage your appointment history.
         </p>
+      </div>
+
+      <div className="mb-6">
+        <label
+          htmlFor="appointment-status"
+          className="mb-2 block text-sm font-medium"
+        >
+          Filter appointments
+        </label>
+
+        <select
+          id="appointment-status"
+          value={statusFilter}
+          onChange={(event) => {
+            setStatusFilter(
+              event.target.value as AppointmentHistoryFilterStatus | "ALL",
+            );
+            setPage(1);
+          }}
+          className="w-full max-w-xs rounded-lg border border-gray-300 px-4 py-2"
+        >
+          <option value="ALL">All appointments</option>
+          <option value="PENDING">Pending</option>
+          <option value="CONFIRMED">Confirmed</option>
+          <option value="CANCELLED">Cancelled</option>
+          <option value="COMPLETED">Completed</option>
+        </select>
       </div>
 
       {loading && <p className="text-gray-600">Loading appointments...</p>}
