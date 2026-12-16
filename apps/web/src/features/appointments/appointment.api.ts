@@ -4,6 +4,7 @@ import type {
   CreateAppointmentInput,
   CreatedAppointment,
   AppointmentHistoryParams,
+  DoctorAppointmentHistory,
   PatientAppointmentHistory,
   CancelAppointmentResponse,
 } from "./appointment.types";
@@ -139,4 +140,59 @@ export async function cancelAppointment(
   }
 
   return result;
+}
+
+export async function getDoctorAppointmentHistory(
+  options: AppointmentHistoryParams = {},
+): Promise<ApiSuccessResponse<DoctorAppointmentHistory> | ApiErrorResponse> {
+  const params = new URLSearchParams();
+
+  if (options.page) {
+    params.set("page", String(options.page));
+  }
+
+  if (options.limit) {
+    params.set("limit", String(options.limit));
+  }
+
+  if (options.status) {
+    params.set("status", options.status);
+  }
+
+  const query = params.toString();
+
+  const response = await fetch(
+    `/api/appointments/doctor/me${query ? `?${query}` : ""}`,
+    {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+    },
+  );
+
+  const result = await response.json();
+
+  return result as
+    | ApiSuccessResponse<DoctorAppointmentHistory>
+    | ApiErrorResponse;
+}
+
+export type DoctorAppointmentAction = "confirm" | "reject";
+
+export async function updateDoctorAppointmentStatus(
+  appointmentId: string,
+  action: DoctorAppointmentAction,
+): Promise<ApiSuccessResponse<unknown> | ApiErrorResponse> {
+  const response = await fetch(
+    `/api/appointments/${encodeURIComponent(appointmentId)}/${action}`,
+    {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+    },
+  );
+
+  const result = await response.json();
+
+  return result as ApiSuccessResponse<unknown> | ApiErrorResponse;
 }
