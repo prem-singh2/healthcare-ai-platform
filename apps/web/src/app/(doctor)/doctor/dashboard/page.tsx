@@ -212,6 +212,42 @@ export default function DoctorDashboardPage() {
                         </button>
                       </div>
                     )}
+
+                    {appointment.status === "CONFIRMED" && (
+                      <div className="mt-4 flex gap-3">
+                        <button
+                          type="button"
+                          disabled={actionLoadingId === appointment.id}
+                          onClick={() =>
+                            void handleAppointmentAction(
+                              appointment.id,
+                              "complete",
+                            )
+                          }
+                          className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                        >
+                          {actionLoadingId === appointment.id
+                            ? "Processing..."
+                            : "Complete"}
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={actionLoadingId === appointment.id}
+                          onClick={() =>
+                            void handleAppointmentAction(
+                              appointment.id,
+                              "cancel",
+                            )
+                          }
+                          className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 disabled:opacity-50"
+                        >
+                          {actionLoadingId === appointment.id
+                            ? "Processing..."
+                            : "Cancel"}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </article>
               ))}

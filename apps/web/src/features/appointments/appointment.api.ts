@@ -177,7 +177,11 @@ export async function getDoctorAppointmentHistory(
     | ApiErrorResponse;
 }
 
-export type DoctorAppointmentAction = "confirm" | "reject";
+export type DoctorAppointmentAction =
+  | "confirm"
+  | "reject"
+  | "cancel"
+  | "complete";
 
 export async function updateDoctorAppointmentStatus(
   appointmentId: string,
