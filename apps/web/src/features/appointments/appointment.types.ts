@@ -99,6 +99,7 @@ export type DoctorAppointment = {
 };
 
 export type DoctorAppointmentHistory = {
+  timezone: string;
   appointments: DoctorAppointment[];
   pagination: AppointmentPagination;
 };

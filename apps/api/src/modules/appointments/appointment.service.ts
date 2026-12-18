@@ -391,6 +391,7 @@ export function createAppointmentService(prisma: PrismaClient) {
       const totalPages = Math.ceil(total / limit);
 
       return {
+        timezone: doctor.timezone,
         appointments,
         pagination: {
           page,

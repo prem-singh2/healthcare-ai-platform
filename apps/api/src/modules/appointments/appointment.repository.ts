@@ -222,7 +222,10 @@ export function createAppointmentRepository(prisma: PrismaClient) {
     findDoctorByUserId(userId: string) {
       return prisma.doctorProfile.findUnique({
         where: { userId },
-        select: { id: true },
+        select: {
+          id: true,
+          timezone: true,
+        },
       });
     },
 

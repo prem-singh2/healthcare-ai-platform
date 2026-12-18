@@ -13,6 +13,7 @@ import { LogoutButton } from "@/features/auth/components/logout-button";
 
 export default function DoctorDashboardPage() {
   const [appointments, setAppointments] = useState<DoctorAppointment[]>([]);
+  const [timezone, setTimezone] = useState("UTC");
   const [pagination, setPagination] = useState<AppointmentPagination | null>(
     null,
   );
@@ -41,6 +42,7 @@ export default function DoctorDashboardPage() {
 
       setAppointments(result.data.appointments);
       setPagination(result.data.pagination);
+      setTimezone(result.data.timezone);
     } catch {
       setError("Unable to load appointments. Please try again.");
     } finally {
@@ -56,6 +58,7 @@ export default function DoctorDashboardPage() {
     return new Intl.DateTimeFormat("en-IN", {
       dateStyle: "medium",
       timeStyle: "short",
+      timeZone: timezone,
     }).format(new Date(date));
   }
 
