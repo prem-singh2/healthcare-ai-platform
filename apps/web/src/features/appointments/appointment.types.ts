@@ -103,3 +103,31 @@ export type DoctorAppointmentHistory = {
   appointments: DoctorAppointment[];
   pagination: AppointmentPagination;
 };
+
+export type AdminAppointment = {
+  id: string;
+  patientId: string;
+  doctorId: string;
+  startAt: string;
+  endAt: string;
+  status: AppointmentStatus;
+  createdAt: string;
+  patient: {
+    user: {
+      firstName: string;
+      lastName: string;
+      email: string;
+    };
+  };
+  doctor: {
+    user: {
+      firstName: string;
+      lastName: string;
+    };
+  };
+};
+
+export type AdminAppointmentHistory = {
+  appointments: AdminAppointment[];
+  pagination: AppointmentPagination;
+};
