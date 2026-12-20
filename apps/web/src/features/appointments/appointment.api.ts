@@ -3,10 +3,11 @@ import type {
   DoctorAvailability,
   CreateAppointmentInput,
   CreatedAppointment,
-  AppointmentHistoryParams,
   DoctorAppointmentHistory,
   PatientAppointmentHistory,
   CancelAppointmentResponse,
+  AdminAppointmentHistory,
+  AppointmentHistoryParams,
 } from "./appointment.types";
 
 export async function getAvailableSlots(
@@ -199,4 +200,39 @@ export async function updateDoctorAppointmentStatus(
   const result = await response.json();
 
   return result as ApiSuccessResponse<unknown> | ApiErrorResponse;
+}
+
+export async function getAdminAppointmentHistory(
+  options: AppointmentHistoryParams = {},
+): Promise<ApiSuccessResponse<AdminAppointmentHistory> | ApiErrorResponse> {
+  const params = new URLSearchParams();
+
+  if (options.page) {
+    params.set("page", String(options.page));
+  }
+
+  if (options.limit) {
+    params.set("limit", String(options.limit));
+  }
+
+  if (options.status) {
+    params.set("status", options.status);
+  }
+
+  const query = params.toString();
+
+  const response = await fetch(
+    `/api/appointments/admin${query ? `?${query}` : ""}`,
+    {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+    },
+  );
+
+  const result = await response.json();
+
+  return result as
+    | ApiSuccessResponse<AdminAppointmentHistory>
+    | ApiErrorResponse;
 }
