@@ -303,7 +303,7 @@ export function createAppointmentRepository(prisma: PrismaClient) {
     },
 
     countAllAppointments(
-      status?: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED",
+      status?: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "REJECTED",
     ) {
       return prisma.appointment.count({
         where: {

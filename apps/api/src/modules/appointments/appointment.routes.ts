@@ -178,6 +178,22 @@ const appointmentRoutes: FastifyPluginAsync = async (app) => {
       });
     },
   );
+  // GET /admin/statistics - Admin appointment statistics
+  app.get(
+    "/admin/statistics",
+    {
+      preHandler: [authenticate, authorizeRoles("ADMIN")],
+    },
+    async (_request, reply) => {
+      const statistics = await appointmentService.getAppointmentStatistics();
+
+      return reply.status(200).send({
+        success: true,
+        message: "Appointment statistics retrieved successfully",
+        data: statistics,
+      });
+    },
+  );
   app.post(
     "/:appointmentId/confirm",
     {

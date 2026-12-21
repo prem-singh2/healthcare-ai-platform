@@ -433,6 +433,27 @@ export function createAppointmentService(prisma: PrismaClient) {
       };
     },
 
+    async getAppointmentStatistics() {
+      const [total, pending, confirmed, cancelled, completed, rejected] =
+        await Promise.all([
+          repository.countAllAppointments(),
+          repository.countAllAppointments("PENDING"),
+          repository.countAllAppointments("CONFIRMED"),
+          repository.countAllAppointments("CANCELLED"),
+          repository.countAllAppointments("COMPLETED"),
+          repository.countAllAppointments("REJECTED"),
+        ]);
+
+      return {
+        total,
+        pending,
+        confirmed,
+        cancelled,
+        completed,
+        rejected,
+      };
+    },
+
     async confirmAppointment(userId: string, appointmentId: string) {
       const doctor = await repository.findDoctorByUserId(userId);
 
