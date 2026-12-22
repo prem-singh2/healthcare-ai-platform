@@ -131,3 +131,12 @@ export type AdminAppointmentHistory = {
   appointments: AdminAppointment[];
   pagination: AppointmentPagination;
 };
+
+export type AdminAppointmentStatistics = {
+  total: number;
+  pending: number;
+  confirmed: number;
+  cancelled: number;
+  completed: number;
+  rejected: number;
+};

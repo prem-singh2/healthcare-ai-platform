@@ -8,6 +8,7 @@ import type {
   CancelAppointmentResponse,
   AdminAppointmentHistory,
   AppointmentHistoryParams,
+  AdminAppointmentStatistics,
 } from "./appointment.types";
 
 export async function getAvailableSlots(
@@ -235,4 +236,18 @@ export async function getAdminAppointmentHistory(
   return result as
     | ApiSuccessResponse<AdminAppointmentHistory>
     | ApiErrorResponse;
+}
+
+export async function getAdminAppointmentStatistics(): Promise<
+  ApiSuccessResponse<AdminAppointmentStatistics> | ApiErrorResponse
+> {
+  const response = await fetch("/api/appointments/admin/statistics", {
+    method: "GET",
+    credentials: "same-origin",
+    cache: "no-store",
+  });
+
+  const result = await response.json();
+
+  return result;
 }

@@ -2,9 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { LogoutButton } from "@/features/auth/components/logout-button";
-import { getAdminAppointmentHistory } from "@/features/appointments/appointment.api";
+import {
+  getAdminAppointmentHistory,
+  getAdminAppointmentStatistics,
+} from "@/features/appointments/appointment.api";
 import type {
   AdminAppointment,
+  AdminAppointmentStatistics,
   AppointmentPagination,
   AppointmentHistoryFilterStatus,
 } from "@/features/appointments/appointment.types";
@@ -18,6 +22,11 @@ export default function AdminDashboardPage() {
   const [statusFilter, setStatusFilter] = useState<
     AppointmentHistoryFilterStatus | "ALL"
   >("ALL");
+  const [statistics, setStatistics] =
+    useState<AdminAppointmentStatistics | null>(null);
+
+  const [statisticsLoading, setStatisticsLoading] = useState(true);
+  const [statisticsError, setStatisticsError] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -47,9 +56,33 @@ export default function AdminDashboardPage() {
     }
   }, [page, statusFilter]);
 
+  const loadStatistics = useCallback(async () => {
+    setStatisticsLoading(true);
+    setStatisticsError("");
+
+    try {
+      const result = await getAdminAppointmentStatistics();
+
+      if (result.success === false) {
+        setStatisticsError(result.error.message);
+        return;
+      }
+
+      setStatistics(result.data);
+    } catch {
+      setStatisticsError("Unable to load appointment statistics.");
+    } finally {
+      setStatisticsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     void loadAppointments();
   }, [loadAppointments]);
+
+  useEffect(() => {
+    void loadStatistics();
+  }, [loadStatistics]);
 
   function formatDate(date: string) {
     return new Intl.DateTimeFormat("en-IN", {
@@ -73,6 +106,61 @@ export default function AdminDashboardPage() {
 
           <LogoutButton />
         </header>
+
+        <section className="mb-8">
+          <div className="mb-4">
+            <h2 className="text-xl font-semibold text-gray-900">
+              Appointment Overview
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              Overall appointment statistics across the platform.
+            </p>
+          </div>
+
+          {statisticsLoading && (
+            <p className="py-6 text-center text-gray-600">
+              Loading statistics...
+            </p>
+          )}
+
+          {!statisticsLoading && statisticsError && (
+            <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
+              {statisticsError}
+              <button
+                type="button"
+                onClick={() => void loadStatistics()}
+                className="ml-3 font-semibold underline"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
+          {!statisticsLoading && !statisticsError && statistics && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                { label: "Total Appointments", value: statistics.total },
+                { label: "Pending", value: statistics.pending },
+                { label: "Confirmed", value: statistics.confirmed },
+                { label: "Cancelled", value: statistics.cancelled },
+                { label: "Completed", value: statistics.completed },
+                { label: "Rejected", value: statistics.rejected },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+                >
+                  <p className="text-sm font-medium text-gray-500">
+                    {item.label}
+                  </p>
+                  <p className="mt-2 text-3xl font-bold text-gray-900">
+                    {item.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
         <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
