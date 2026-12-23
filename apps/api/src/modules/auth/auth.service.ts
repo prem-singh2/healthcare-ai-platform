@@ -43,6 +43,13 @@ export function createAuthService(prisma: PrismaClient) {
           "Invalid email or password",
         );
       }
+      if (!user.isActive) {
+        throw new AppError(
+          403,
+          "ACCOUNT_DISABLED",
+          "Your account has been deactivated",
+        );
+      }
 
       const passwordMatches = await argon2.verify(
         user.passwordHash,

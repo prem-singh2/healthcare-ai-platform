@@ -1,15 +1,31 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 
-const allowedRoles = ["PATIENT", "DOCTOR", "ADMIN"] as const;
-
-type UserRole = (typeof allowedRoles)[number];
-
 export async function authenticate(
   request: FastifyRequest,
   reply: FastifyReply,
 ) {
   try {
     await request.jwtVerify();
+
+    const user = await request.server.prisma.user.findUnique({
+      where: {
+        id: request.user.sub,
+      },
+      select: {
+        id: true,
+        isActive: true,
+      },
+    });
+
+    if (!user || !user.isActive) {
+      return reply.status(401).send({
+        success: false,
+        error: {
+          code: "ACCOUNT_DISABLED",
+          message: "Your account is inactive or no longer exists",
+        },
+      });
+    }
   } catch {
     return reply.status(401).send({
       success: false,
