@@ -105,5 +105,15 @@ export function createDoctorService(prisma: PrismaClient) {
 
       return doctor;
     },
+
+    async updateDoctorStatus(doctorId: string, isActive: boolean) {
+      const doctor = await repository.findById(doctorId);
+
+      if (!doctor) {
+        throw new AppError(404, "DOCTOR_NOT_FOUND", "Doctor not found");
+      }
+
+      return repository.updateUserStatus(doctor.userId, isActive);
+    },
   };
 }

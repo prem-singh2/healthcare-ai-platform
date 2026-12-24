@@ -146,3 +146,7 @@ export const upsertAvailabilityExceptionSchema = z.discriminatedUnion("type", [
 export type UpsertAvailabilityExceptionInput = z.infer<
   typeof upsertAvailabilityExceptionSchema
 >;
+
+export const updateDoctorStatusSchema = z.object({
+  isActive: z.boolean(),
+});

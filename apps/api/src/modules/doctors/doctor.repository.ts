@@ -8,6 +8,7 @@ export function createDoctorRepository(prisma: PrismaClient) {
         where: { id },
         select: {
           id: true,
+          userId: true,
           specialty: true,
           timezone: true,
           user: {
@@ -201,6 +202,24 @@ export function createDoctorRepository(prisma: PrismaClient) {
         });
 
         return doctor;
+      });
+    },
+    async updateUserStatus(userId: string, isActive: boolean) {
+      return prisma.user.update({
+        where: {
+          id: userId,
+        },
+        data: {
+          isActive,
+        },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          role: true,
+          isActive: true,
+        },
       });
     },
   };
