@@ -7,6 +7,7 @@ import {
   replaceWeeklyAvailabilitySchema,
   upsertAvailabilityExceptionSchema,
   doctorAvailabilityExceptionParamsSchema,
+  updateDoctorStatusSchema,
 } from "./doctor.schema.js";
 import { authenticate, authorizeRoles } from "../auth/auth.middleware.js";
 
@@ -140,6 +141,40 @@ const doctorRoutes: FastifyPluginAsync = async (app) => {
         success: true,
         message: "Doctor availability exception updated successfully",
         data: exception,
+      });
+    },
+  );
+
+  // PATCH /:doctorId/status - Admin activates or deactivates a doctor
+  app.patch(
+    "/:doctorId/status",
+    {
+      preHandler: [authenticate, authorizeRoles("ADMIN")],
+    },
+    async (request, reply) => {
+      const paramsResult = doctorParamsSchema.safeParse(request.params);
+
+      if (!paramsResult.success) {
+        throw new AppError(400, "VALIDATION_ERROR", "Invalid doctor ID");
+      }
+
+      const bodyResult = updateDoctorStatusSchema.safeParse(request.body);
+
+      if (!bodyResult.success) {
+        throw new AppError(400, "VALIDATION_ERROR", "Invalid doctor status");
+      }
+
+      const doctor = await doctorService.updateDoctorStatus(
+        paramsResult.data.doctorId,
+        bodyResult.data.isActive,
+      );
+
+      return reply.code(200).send({
+        success: true,
+        message: bodyResult.data.isActive
+          ? "Doctor account activated successfully"
+          : "Doctor account deactivated successfully",
+        data: doctor,
       });
     },
   );
