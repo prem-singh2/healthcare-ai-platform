@@ -40,6 +40,7 @@ export function createDoctorRepository(prisma: PrismaClient) {
             select: {
               firstName: true,
               lastName: true,
+              isActive: true,
             },
           },
         },
