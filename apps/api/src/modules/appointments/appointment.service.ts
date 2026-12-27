@@ -91,7 +91,9 @@ export function createAppointmentService(prisma: PrismaClient) {
         databaseDate,
       );
 
-      if (!doctor) {
+      // A deactivated doctor is not bookable. Booking goes through this method
+      // too, so the check covers both viewing and creating appointments.
+      if (!doctor || !doctor.user.isActive) {
         throw new AppError(404, "DOCTOR_NOT_FOUND", "Doctor not found");
       }
 

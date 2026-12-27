@@ -17,7 +17,7 @@ export default function DoctorsPage() {
         setError(null);
 
         const result = await getDoctors();
-        setDoctors(result.data);
+        setDoctors(result.data.filter((doctor) => doctor.user.isActive));
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unable to load doctors");
       } finally {

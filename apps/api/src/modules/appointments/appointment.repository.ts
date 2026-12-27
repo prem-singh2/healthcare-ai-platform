@@ -8,6 +8,7 @@ export function createAppointmentRepository(prisma: PrismaClient) {
         select: {
           id: true,
           timezone: true,
+          user: { select: { isActive: true } },
 
           weeklyAvailability: {
             orderBy: {
