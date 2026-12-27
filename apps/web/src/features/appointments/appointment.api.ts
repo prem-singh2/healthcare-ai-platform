@@ -182,7 +182,7 @@ export async function getDoctorAppointmentHistory(
 export type DoctorAppointmentAction =
   | "confirm"
   | "reject"
-  | "cancel"
+  | "doctor-cancel"
   | "complete";
 
 export async function updateDoctorAppointmentStatus(

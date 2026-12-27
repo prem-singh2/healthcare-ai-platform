@@ -4,12 +4,20 @@ import { useCallback, useEffect, useState } from "react";
 import {
   getDoctorAppointmentHistory,
   updateDoctorAppointmentStatus,
+  type DoctorAppointmentAction,
 } from "@/features/appointments/appointment.api";
 import type {
   DoctorAppointment,
   AppointmentPagination,
 } from "@/features/appointments/appointment.types";
 import { LogoutButton } from "@/features/auth/components/logout-button";
+
+const actionPastTense: Record<DoctorAppointmentAction, string> = {
+  confirm: "confirmed",
+  reject: "rejected",
+  complete: "completed",
+  "doctor-cancel": "cancelled",
+};
 
 export default function DoctorDashboardPage() {
   const [appointments, setAppointments] = useState<DoctorAppointment[]>([]);
@@ -64,7 +72,7 @@ export default function DoctorDashboardPage() {
 
   async function handleAppointmentAction(
     appointmentId: string,
-    action: "confirm" | "reject",
+    action: DoctorAppointmentAction,
   ) {
     setActionLoadingId(appointmentId);
     setActionError("");
@@ -79,7 +87,7 @@ export default function DoctorDashboardPage() {
       }
 
       setActionSuccess(
-        `Appointment ${action === "confirm" ? "confirmed" : "rejected"} successfully.`,
+        `Appointment ${actionPastTense[action]} successfully.`,
       );
 
       await loadAppointments();
@@ -240,7 +248,7 @@ export default function DoctorDashboardPage() {
                           onClick={() =>
                             void handleAppointmentAction(
                               appointment.id,
-                              "cancel",
+                              "doctor-cancel",
                             )
                           }
                           className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 disabled:opacity-50"

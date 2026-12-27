@@ -3,7 +3,14 @@ import { cookies } from "next/headers";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
-const allowedActions = ["confirm", "reject", "cancel", "complete"] as const;
+// "doctor-cancel" rather than "cancel": the static /[appointmentId]/cancel route
+// (patient cancellation) takes precedence over this dynamic segment.
+const allowedActions = [
+  "confirm",
+  "reject",
+  "doctor-cancel",
+  "complete",
+] as const;
 
 type AppointmentAction = (typeof allowedActions)[number];
 
@@ -74,7 +81,7 @@ export async function POST(
     const encodedAppointmentId = encodeURIComponent(appointmentId);
 
     const backendPath =
-      action === "cancel"
+      action === "doctor-cancel"
         ? `/appointments/doctor/${encodedAppointmentId}/cancel`
         : `/appointments/${encodedAppointmentId}/${action}`;
 
