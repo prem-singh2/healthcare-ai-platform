@@ -162,6 +162,8 @@ export function createAppointmentService(prisma: PrismaClient) {
         endAt: string;
       }> = [];
 
+      const now = new Date();
+
       for (const window of workingWindows) {
         for (
           let startMinute = window.startMinute;
@@ -188,7 +190,8 @@ export function createAppointmentService(prisma: PrismaClient) {
               appointment.startAt < endAt && appointment.endAt > startAt,
           );
 
-          if (!isBooked) {
+          // Times that have already started cannot be booked.
+          if (!isBooked && startAt > now) {
             slots.push({
               startAt: startAt.toISOString(),
               endAt: endAt.toISOString(),

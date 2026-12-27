@@ -1,4 +1,4 @@
-import { after, before, beforeEach, describe, it } from "node:test";
+import { after, before, beforeEach, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 
@@ -52,6 +52,27 @@ describe("Appointment availability API", () => {
 
     assert.equal(response.statusCode, 200);
     assert.equal(response.json().data.slots.length, 2);
+  });
+
+  it("should hide slots that have already started", async () => {
+    // 09:15 in Asia/Kolkata on the requested date.
+    mock.timers.enable({
+      apis: ["Date"],
+      now: new Date(`${date}T03:45:00.000Z`),
+    });
+
+    try {
+      const response = await getAvailability();
+
+      assert.deepEqual(response.json().data.slots, [
+        {
+          startAt: `${date}T04:00:00.000Z`,
+          endAt: `${date}T04:30:00.000Z`,
+        },
+      ]);
+    } finally {
+      mock.timers.reset();
+    }
   });
 
   it("should return 404 for a deactivated doctor", async () => {
