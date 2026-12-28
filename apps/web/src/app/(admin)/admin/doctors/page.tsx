@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { getDoctors, updateDoctorStatus } from "@/features/doctors/doctor.api";
@@ -78,6 +79,12 @@ export default function AdminDoctorsPage() {
             <p className="mt-2 text-gray-600">
               View and manage doctor accounts.
             </p>
+            <Link
+              href="/admin/dashboard"
+              className="mt-2 inline-block text-sm text-blue-600 hover:underline"
+            >
+              Back to dashboard
+            </Link>
           </div>
 
           <LogoutButton />

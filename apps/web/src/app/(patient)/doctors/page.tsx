@@ -42,6 +42,13 @@ export default function DoctorsPage() {
 
   return (
     <main className="mx-auto max-w-6xl p-8">
+      <Link
+        href="/dashboard"
+        className="mb-4 inline-block text-sm text-blue-600 hover:underline"
+      >
+        ← Back to dashboard
+      </Link>
+
       <h1 className="mb-2 text-3xl font-bold">Find Doctors</h1>
 
       <p className="mb-8 text-gray-600">

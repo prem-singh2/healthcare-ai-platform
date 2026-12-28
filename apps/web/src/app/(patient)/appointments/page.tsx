@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import {
@@ -120,6 +121,12 @@ export default function PatientAppointmentsPage() {
   return (
     <main className="mx-auto max-w-5xl p-6 sm:p-8">
       <div className="mb-8">
+        <Link
+          href="/dashboard"
+          className="mb-4 inline-block text-sm text-blue-600 hover:underline"
+        >
+          ← Back to dashboard
+        </Link>
         <h1 className="text-2xl font-bold">My Appointments</h1>
         <p className="mt-2 text-sm text-gray-600">
           View and manage your appointment history.

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import {
@@ -102,6 +103,12 @@ export default function AdminDashboardPage() {
             <p className="mt-2 text-gray-600">
               Manage healthcare platform appointments.
             </p>
+            <Link
+              href="/admin/doctors"
+              className="mt-2 inline-block text-sm text-blue-600 hover:underline"
+            >
+              Manage doctors
+            </Link>
           </div>
 
           <LogoutButton />

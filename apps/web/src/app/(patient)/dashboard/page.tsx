@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   getPatientProfile,
@@ -59,19 +60,25 @@ export default function PatientDashboardPage() {
       </header>
 
       <section className="grid gap-6 md:grid-cols-3">
-        <div className="rounded-xl bg-white p-6 shadow-sm">
+        <Link
+          href="/doctors"
+          className="rounded-xl bg-white p-6 shadow-sm hover:shadow-md"
+        >
           <h2 className="text-lg font-semibold">Find Doctors</h2>
           <p className="mt-2 text-gray-600">
             Search for doctors and view their profiles.
           </p>
-        </div>
+        </Link>
 
-        <div className="rounded-xl bg-white p-6 shadow-sm">
+        <Link
+          href="/appointments"
+          className="rounded-xl bg-white p-6 shadow-sm hover:shadow-md"
+        >
           <h2 className="text-lg font-semibold">My Appointments</h2>
           <p className="mt-2 text-gray-600">
             View and manage your appointments.
           </p>
-        </div>
+        </Link>
 
         <div className="rounded-xl bg-white p-6 shadow-sm">
           <h2 className="text-lg font-semibold">My Profile</h2>
