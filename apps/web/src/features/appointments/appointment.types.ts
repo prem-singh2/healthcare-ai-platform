@@ -33,11 +33,7 @@ export type AppointmentStatus =
   | "COMPLETED"
   | "REJECTED";
 
-export type AppointmentHistoryFilterStatus =
-  | "PENDING"
-  | "CONFIRMED"
-  | "CANCELLED"
-  | "COMPLETED";
+export type AppointmentHistoryFilterStatus = AppointmentStatus;
 
 export type PatientAppointment = {
   id: string;

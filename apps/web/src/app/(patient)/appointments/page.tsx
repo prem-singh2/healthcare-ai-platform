@@ -150,6 +150,7 @@ export default function PatientAppointmentsPage() {
           <option value="CONFIRMED">Confirmed</option>
           <option value="CANCELLED">Cancelled</option>
           <option value="COMPLETED">Completed</option>
+          <option value="REJECTED">Rejected</option>
         </select>
       </div>
 

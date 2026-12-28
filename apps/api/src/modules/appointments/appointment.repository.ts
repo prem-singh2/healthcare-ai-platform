@@ -1,4 +1,4 @@
-import type { PrismaClient } from "../../generated/prisma/client.js";
+import type { AppointmentStatus, PrismaClient } from "../../generated/prisma/client.js";
 
 export function createAppointmentRepository(prisma: PrismaClient) {
   return {
@@ -140,7 +140,7 @@ export function createAppointmentRepository(prisma: PrismaClient) {
       options: {
         skip: number;
         take: number;
-        status?: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED";
+        status?: AppointmentStatus;
       },
     ) {
       return prisma.appointment.findMany({
@@ -183,7 +183,7 @@ export function createAppointmentRepository(prisma: PrismaClient) {
       options: {
         skip: number;
         take: number;
-        status?: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED";
+        status?: AppointmentStatus;
       },
     ) {
       return prisma.appointment.findMany({
@@ -232,7 +232,7 @@ export function createAppointmentRepository(prisma: PrismaClient) {
 
     countPatientAppointments(
       patientId: string,
-      status?: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED",
+      status?: AppointmentStatus,
     ) {
       return prisma.appointment.count({
         where: {
@@ -246,7 +246,7 @@ export function createAppointmentRepository(prisma: PrismaClient) {
 
     countDoctorAppointments(
       doctorId: string,
-      status?: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED",
+      status?: AppointmentStatus,
     ) {
       return prisma.appointment.count({
         where: {
@@ -261,7 +261,7 @@ export function createAppointmentRepository(prisma: PrismaClient) {
     findAllAppointments(options: {
       skip: number;
       take: number;
-      status?: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED";
+      status?: AppointmentStatus;
     }) {
       return prisma.appointment.findMany({
         where: {
@@ -304,7 +304,7 @@ export function createAppointmentRepository(prisma: PrismaClient) {
     },
 
     countAllAppointments(
-      status?: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "REJECTED",
+      status?: AppointmentStatus,
     ) {
       return prisma.appointment.count({
         where: {

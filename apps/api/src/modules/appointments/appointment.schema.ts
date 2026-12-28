@@ -38,7 +38,9 @@ export const getAppointmentHistorySchema = z.object({
 
   limit: z.coerce.number().int().min(1).max(100).default(10),
 
-  status: z.enum(["PENDING", "CONFIRMED", "CANCELLED", "COMPLETED"]).optional(),
+  status: z
+    .enum(["PENDING", "CONFIRMED", "CANCELLED", "COMPLETED", "REJECTED"])
+    .optional(),
 });
 
 export type GetAppointmentHistoryInput = z.infer<
