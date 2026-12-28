@@ -1,3 +1,38 @@
+# CURRENT PROJECT CHECKPOINT — December 28, 2026
+
+> This checkpoint supersedes all older progress and next-step notes below.
+
+## Implemented
+
+- Backend: auth (JWT, roles, inactive accounts), doctors, weekly availability and exceptions, slot calculation, booking, patient cancellation, doctor lifecycle actions, patient/doctor/admin history, admin statistics.
+- Web (Next.js BFF): login, register, patient dashboard, doctor list and booking, patient history and cancellation, doctor dashboard actions, admin appointment dashboard and doctor management.
+
+## Changes on December 27–28
+
+- Fixed doctor complete/cancel (cancel was reaching the patient endpoint).
+- Deactivated doctors can no longer be booked; past slots are hidden.
+- Login reveals a disabled account only after the password is verified.
+- History can be filtered by REJECTED; patient name and page navigation fixed; new home page.
+
+## Verification
+
+- `npm test` in apps/api: 8 tests passing, with Prisma stubbed.
+- API typecheck and build, web typecheck and build: passing.
+- **Not verified:** nothing was run against a real PostgreSQL database, and the pages were not clicked through in a browser.
+
+## Known gaps
+
+- `npm run lint` in apps/web crashes: typescript-eslint does not support the root TypeScript 7.
+- `npm audit` reports advisories, including moderate ones for Next.js 16.4.4.
+- There is no web screen for a doctor to edit weekly availability or exceptions (the API exists).
+- Booking conflicts, the exclusion constraint and lifecycle transitions have no tests against a real database.
+
+## Exact next step
+
+Run the app against PostgreSQL and walk through patient, doctor and admin flows. Then build the doctor availability screen.
+
+---
+
 # CURRENT PROJECT CHECKPOINT — December 1, 2026
 
 > This checkpoint supersedes older progress and next-step notes elsewhere in this document. Keep the historical sections below for context, but follow this checkpoint when continuing the project.
