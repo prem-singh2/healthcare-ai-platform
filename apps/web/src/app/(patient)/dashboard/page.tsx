@@ -51,7 +51,7 @@ export default function PatientDashboardPage() {
         <div>
           <h1 className="text-3xl font-bold">Patient Dashboard</h1>
           <p className="mt-2 text-gray-600">
-            Welcome, {profile?.firstName} {profile?.lastName}
+            Welcome, {profile?.user.firstName} {profile?.user.lastName}
           </p>
         </div>
 

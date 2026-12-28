@@ -3,8 +3,10 @@ import type { ApiSuccessResponse } from "@/lib/api/types";
 export type PatientProfile = {
   id: string;
   userId: string;
-  firstName: string;
-  lastName: string;
+  user: {
+    firstName: string;
+    lastName: string;
+  };
 };
 
 export async function getPatientProfile(): Promise<
