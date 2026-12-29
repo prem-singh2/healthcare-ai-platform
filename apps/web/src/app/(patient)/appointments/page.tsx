@@ -161,6 +161,18 @@ export default function PatientAppointmentsPage() {
         </select>
       </div>
 
+      {cancellationError && (
+        <p role="alert" className="mb-4 text-sm text-red-700">
+          {cancellationError}
+        </p>
+      )}
+
+      {cancellationSuccess && (
+        <p role="status" className="mb-4 text-sm text-green-700">
+          {cancellationSuccess}
+        </p>
+      )}
+
       {loading && <p className="text-gray-600">Loading appointments...</p>}
 
       {error && (

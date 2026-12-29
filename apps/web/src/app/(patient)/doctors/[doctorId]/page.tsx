@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 
@@ -35,6 +35,9 @@ function formatSlotTime(isoDate: string, timezone: string) {
   }).format(new Date(isoDate));
 }
 
+// The browser's date never needs to push updates to React.
+const subscribeToNothing = () => () => {};
+
 export default function DoctorProfilePage() {
   const params = useParams<{ doctorId: string }>();
   const doctorId = params.doctorId;
@@ -43,7 +46,14 @@ export default function DoctorProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [selectedDate, setSelectedDate] = useState("");
+  // Empty while prerendering; the browser's local date once hydrated.
+  const today = useSyncExternalStore(
+    subscribeToNothing,
+    getLocalDateString,
+    () => "",
+  );
+  const [chosenDate, setSelectedDate] = useState("");
+  const selectedDate = chosenDate || today;
   const [availability, setAvailability] = useState<DoctorAvailability | null>(
     null,
   );
@@ -105,10 +115,6 @@ export default function DoctorProfilePage() {
       setBookingLoading(false);
     }
   }
-
-  useEffect(() => {
-    setSelectedDate(getLocalDateString());
-  }, []);
 
   useEffect(() => {
     async function loadDoctor() {
@@ -230,7 +236,7 @@ export default function DoctorProfilePage() {
           <input
             id="appointment-date"
             type="date"
-            min={getLocalDateString()}
+            min={today}
             value={selectedDate}
             onChange={(event) => setSelectedDate(event.target.value)}
             className="mt-2 rounded-lg border border-gray-300 px-4 py-2"

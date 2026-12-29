@@ -78,11 +78,19 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    void loadAppointments();
+    async function run() {
+      await loadAppointments();
+    }
+
+    void run();
   }, [loadAppointments]);
 
   useEffect(() => {
-    void loadStatistics();
+    async function run() {
+      await loadStatistics();
+    }
+
+    void run();
   }, [loadStatistics]);
 
   function formatDate(date: string) {

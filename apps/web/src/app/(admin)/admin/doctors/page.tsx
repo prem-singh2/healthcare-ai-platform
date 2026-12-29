@@ -29,7 +29,11 @@ export default function AdminDoctorsPage() {
   }, []);
 
   useEffect(() => {
-    void loadDoctors();
+    async function run() {
+      await loadDoctors();
+    }
+
+    void run();
   }, [loadDoctors]);
 
   async function handleStatusChange(doctor: Doctor) {

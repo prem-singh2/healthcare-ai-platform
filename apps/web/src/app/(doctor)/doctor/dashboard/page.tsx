@@ -59,7 +59,11 @@ export default function DoctorDashboardPage() {
   }, [page]);
 
   useEffect(() => {
-    void loadAppointments();
+    async function run() {
+      await loadAppointments();
+    }
+
+    void run();
   }, [loadAppointments]);
 
   function formatAppointmentDate(date: string) {

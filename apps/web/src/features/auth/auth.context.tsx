@@ -38,7 +38,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    refreshUser().finally(() => setLoading(false));
+    async function run() {
+      await refreshUser();
+      setLoading(false);
+    }
+
+    void run();
   }, []);
 
   return (
