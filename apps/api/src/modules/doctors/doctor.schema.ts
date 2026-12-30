@@ -87,7 +87,6 @@ const validDateSchema = z
   }, "Invalid calendar date");
 
 export const doctorAvailabilityExceptionParamsSchema = z.object({
-  doctorId: z.string().uuid(),
   date: validDateSchema,
 });
 

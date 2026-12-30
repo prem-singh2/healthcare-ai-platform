@@ -62,6 +62,42 @@ const doctorRoutes: FastifyPluginAsync = async (app) => {
     },
   );
 
+  app.get(
+    "/me/availability",
+    { preHandler: [authenticate, authorizeRoles("DOCTOR")] },
+    async (request) => {
+      const doctor = await doctorService.getDoctorByUserId(request.user.sub);
+
+      return {
+        success: true,
+        data: await doctorService.getAvailability(doctor.id),
+      };
+    },
+  );
+
+  app.delete(
+    "/me/availability/exceptions/:date",
+    { preHandler: [authenticate, authorizeRoles("DOCTOR")] },
+    async (request) => {
+      const paramsResult = doctorAvailabilityExceptionParamsSchema.safeParse(
+        request.params,
+      );
+
+      if (!paramsResult.success) {
+        throw new AppError(400, "VALIDATION_ERROR", "Invalid date");
+      }
+
+      const doctor = await doctorService.getDoctorByUserId(request.user.sub);
+
+      await doctorService.deleteAvailabilityException(
+        doctor.id,
+        paramsResult.data.date,
+      );
+
+      return { success: true, message: "Exception removed", data: null };
+    },
+  );
+
   app.put(
     "/me/availability/weekly",
     {

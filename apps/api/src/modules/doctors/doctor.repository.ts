@@ -50,6 +50,38 @@ export function createDoctorRepository(prisma: PrismaClient) {
       });
     },
 
+    findAvailability(doctorId: string, fromDate: Date) {
+      return prisma.doctorProfile.findUnique({
+        where: { id: doctorId },
+        select: {
+          timezone: true,
+          weeklyAvailability: {
+            orderBy: [{ dayOfWeek: "asc" }, { startMinute: "asc" }],
+            select: { dayOfWeek: true, startMinute: true, endMinute: true },
+          },
+          availabilityExceptions: {
+            where: { date: { gte: fromDate } },
+            orderBy: { date: "asc" },
+            select: {
+              date: true,
+              type: true,
+              reason: true,
+              windows: {
+                orderBy: { startMinute: "asc" },
+                select: { startMinute: true, endMinute: true },
+              },
+            },
+          },
+        },
+      });
+    },
+
+    deleteAvailabilityException(doctorId: string, date: Date) {
+      return prisma.doctorAvailabilityException.deleteMany({
+        where: { doctorId, date },
+      });
+    },
+
     async replaceWeeklyAvailability(
       doctorId: string,
       schedules: Array<{

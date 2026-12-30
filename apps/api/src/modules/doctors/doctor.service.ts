@@ -28,6 +28,38 @@ export function createDoctorService(prisma: PrismaClient) {
       return repository.findMany();
     },
 
+    async getAvailability(doctorId: string) {
+      // Yesterday in UTC, so that "today" is included in every timezone.
+      const from = new Date(Date.now() - 24 * 60 * 60 * 1000);
+      from.setUTCHours(0, 0, 0, 0);
+
+      const availability = await repository.findAvailability(doctorId, from);
+
+      if (!availability) {
+        throw new AppError(404, "DOCTOR_NOT_FOUND", "Doctor not found");
+      }
+
+      return {
+        timezone: availability.timezone,
+        schedules: availability.weeklyAvailability,
+        exceptions: availability.availabilityExceptions.map((exception) => ({
+          ...exception,
+          date: exception.date.toISOString().slice(0, 10),
+        })),
+      };
+    },
+
+    async deleteAvailabilityException(doctorId: string, date: string) {
+      const result = await repository.deleteAvailabilityException(
+        doctorId,
+        new Date(`${date}T00:00:00.000Z`),
+      );
+
+      if (result.count === 0) {
+        throw new AppError(404, "EXCEPTION_NOT_FOUND", "Exception not found");
+      }
+    },
+
     async replaceWeeklyAvailability(
       doctorId: string,
       data: ReplaceWeeklyAvailabilityInput,
