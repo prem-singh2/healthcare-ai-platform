@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
   getDoctorAppointmentHistory,
@@ -113,6 +114,12 @@ export default function DoctorDashboardPage() {
             <p className="mt-2 text-gray-600">
               Manage your appointments and availability.
             </p>
+            <Link
+              href="/doctor/availability"
+              className="mt-2 inline-block text-sm text-blue-600 hover:underline"
+            >
+              Set my availability
+            </Link>
           </div>
 
           <LogoutButton />
