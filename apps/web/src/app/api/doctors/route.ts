@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { forwardToApi } from "@/lib/api/forward";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -42,4 +43,8 @@ export async function GET() {
       { status: 503 },
     );
   }
+}
+
+export function POST(request: NextRequest) {
+  return forwardToApi(request, "/doctors");
 }

@@ -7,7 +7,8 @@ export const doctorParamsSchema = z.object({
 export const createDoctorSchema = z.object({
   firstName: z.string().trim().min(2).max(100),
   lastName: z.string().trim().min(2).max(100),
-  email: z.string().trim().email().max(255),
+  // Login lowercases the address, so it must be stored the same way.
+  email: z.string().trim().toLowerCase().email().max(255),
   password: z.string().min(12).max(128),
   specialty: z.string().trim().min(2).max(100),
   licenseNumber: z.string().trim().min(3).max(100),

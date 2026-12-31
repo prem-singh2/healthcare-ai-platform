@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { LogoutButton } from "@/features/auth/components/logout-button";
+import { AddDoctorForm } from "@/features/doctors/components/add-doctor-form";
 import { getDoctors, updateDoctorStatus } from "@/features/doctors/doctor.api";
 import type { Doctor } from "@/features/doctors/doctor.types";
 
@@ -93,6 +94,8 @@ export default function AdminDoctorsPage() {
 
           <LogoutButton />
         </header>
+
+        <AddDoctorForm onCreated={loadDoctors} />
 
         <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
           <div className="mb-6 flex items-center justify-between">
