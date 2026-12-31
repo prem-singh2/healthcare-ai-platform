@@ -29,11 +29,11 @@ after(async () => {
   await app.close();
 });
 
-function login(password: string) {
+function login(password: string, email = "inactive@example.com") {
   return app.inject({
     method: "POST",
     url: "/api/v1/auth/login",
-    payload: { email: "inactive@example.com", password },
+    payload: { email, password },
   });
 }
 
@@ -50,5 +50,20 @@ describe("Login with a deactivated account", () => {
 
     assert.equal(response.statusCode, 403);
     assert.equal(response.json().error.code, "ACCOUNT_DISABLED");
+  });
+});
+
+describe("Login rate limit", () => {
+  it("should return 429 after 10 attempts for one email", async () => {
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const response = await login("wrong-password", "guess@example.com");
+      assert.equal(response.statusCode, 401);
+    }
+
+    const blocked = await login("wrong-password", "GUESS@example.com");
+    assert.equal(blocked.statusCode, 429);
+
+    const other = await login("wrong-password", "other@example.com");
+    assert.equal(other.statusCode, 401);
   });
 });

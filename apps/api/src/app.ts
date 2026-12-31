@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import rateLimit from "@fastify/rate-limit";
 import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -29,6 +30,8 @@ export function buildApp() {
 
   app.register(databasePlugin);
   app.register(jwtPlugin);
+  // Applied only to routes that opt in through `config.rateLimit`.
+  app.register(rateLimit, { global: false });
 
   app.setErrorHandler((error, request, reply) => {
     request.log.error(error);

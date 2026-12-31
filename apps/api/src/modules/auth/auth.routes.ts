@@ -1,4 +1,5 @@
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginAsync, FastifyRequest } from "fastify";
+import { AppError } from "../../common/errors/app-error.js";
 import { registerSchema, loginSchema } from "./auth.schema.js";
 import { createAuthService } from "./auth.service.js";
 import { authenticate, authorizeRoles } from "./auth.middleware.js";
@@ -31,7 +32,27 @@ const authRoutes: FastifyPluginAsync = async (app) => {
     });
   });
 
-  app.post("/login", async (request, reply) => {
+  // Keyed by email, not IP: the web app proxies every user from one address.
+  const loginRateLimit = {
+    max: 10,
+    timeWindow: "1 minute",
+    hook: "preHandler" as const,
+    keyGenerator: (request: FastifyRequest) => {
+      const email = (request.body as { email?: unknown } | null)?.email;
+
+      return typeof email === "string"
+        ? email.trim().toLowerCase()
+        : request.ip;
+    },
+    errorResponseBuilder: () =>
+      new AppError(
+        429,
+        "TOO_MANY_ATTEMPTS",
+        "Too many login attempts. Please try again in a minute.",
+      ),
+  };
+
+  app.post("/login", { config: { rateLimit: loginRateLimit } }, async (request, reply) => {
     const parsed = loginSchema.safeParse(request.body);
 
     if (!parsed.success) {

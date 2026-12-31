@@ -15,8 +15,10 @@ const protectedRoutes: {
   role: UserRole;
 }[] = [
   { path: "/dashboard", role: "PATIENT" },
-  { path: "/doctor/dashboard", role: "DOCTOR" },
-  { path: "/admin/dashboard", role: "ADMIN" },
+  { path: "/appointments", role: "PATIENT" },
+  { path: "/doctors", role: "PATIENT" },
+  { path: "/doctor", role: "DOCTOR" },
+  { path: "/admin", role: "ADMIN" },
 ];
 
 function isUserRole(value: unknown): value is UserRole {
@@ -135,7 +137,9 @@ export const config = {
     "/login/:path*",
     "/register/:path*",
     "/dashboard/:path*",
-    "/doctor/dashboard/:path*",
-    "/admin/dashboard/:path*",
+    "/appointments/:path*",
+    "/doctors/:path*",
+    "/doctor/:path*",
+    "/admin/:path*",
   ],
 };
