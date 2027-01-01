@@ -56,7 +56,14 @@ export default function PatientDashboardPage() {
           </p>
         </div>
 
-        <LogoutButton />
+        <Link
+            href="/notifications"
+            className="ml-auto text-sm text-blue-600 hover:underline"
+          >
+            Notifications
+          </Link>
+
+          <LogoutButton />
       </header>
 
       <section className="grid gap-6 md:grid-cols-3">

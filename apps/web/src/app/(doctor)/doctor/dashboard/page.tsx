@@ -122,6 +122,13 @@ export default function DoctorDashboardPage() {
             </Link>
           </div>
 
+          <Link
+            href="/notifications"
+            className="ml-auto text-sm text-blue-600 hover:underline"
+          >
+            Notifications
+          </Link>
+
           <LogoutButton />
         </header>
 
