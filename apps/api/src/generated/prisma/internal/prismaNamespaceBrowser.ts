@@ -57,7 +57,8 @@ export const ModelName = {
   Appointment: 'Appointment',
   DoctorWeeklyAvailability: 'DoctorWeeklyAvailability',
   DoctorAvailabilityException: 'DoctorAvailabilityException',
-  DoctorAvailabilityExceptionWindow: 'DoctorAvailabilityExceptionWindow'
+  DoctorAvailabilityExceptionWindow: 'DoctorAvailabilityExceptionWindow',
+  Notification: 'Notification'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -164,6 +165,17 @@ export const DoctorAvailabilityExceptionWindowScalarFieldEnum = {
 } as const
 
 export type DoctorAvailabilityExceptionWindowScalarFieldEnum = (typeof DoctorAvailabilityExceptionWindowScalarFieldEnum)[keyof typeof DoctorAvailabilityExceptionWindowScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  message: 'message',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
 export const SortOrder = {

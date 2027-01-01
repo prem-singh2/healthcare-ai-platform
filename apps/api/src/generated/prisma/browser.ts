@@ -52,3 +52,8 @@ export type DoctorAvailabilityException = Prisma.DoctorAvailabilityExceptionMode
  * 
  */
 export type DoctorAvailabilityExceptionWindow = Prisma.DoctorAvailabilityExceptionWindowModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel

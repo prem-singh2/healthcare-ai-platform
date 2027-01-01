@@ -11,6 +11,7 @@ import databasePlugin from "./infrastructure/database/prisma.plugin.js";
 
 import patientRoutes from "./modules/patients/patient.routes.js";
 import appointmentRoutes from "./modules/appointments/appointment.routes.js";
+import notificationRoutes from "./modules/notifications/notification.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 
 import jwtPlugin from "./infrastructure/jwt.plugin.js";
@@ -80,6 +81,10 @@ export function buildApp() {
 
   app.register(appointmentRoutes, {
     prefix: "/api/v1/appointments",
+  });
+
+  app.register(notificationRoutes, {
+    prefix: "/api/v1/notifications",
   });
 
   app.register(authRoutes, {
