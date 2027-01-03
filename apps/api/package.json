@@ -13,7 +13,8 @@
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "test:integration": "tsx --test src/integration/appointment-flow.test.ts"
+    "test:integration": "tsx --test src/integration/appointment-flow.test.ts",
+    "make-admin": "tsx src/scripts/make-admin.ts"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
